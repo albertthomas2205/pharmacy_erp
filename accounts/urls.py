@@ -1,5 +1,6 @@
 from django.urls import path
-from .views import create_role,list_roles,update_role,deactivate_role,register_user,list_users,update_user,user_detail,deactivate_user
+from rest_framework_simplejwt.views import TokenRefreshView
+from .views import create_role,list_roles,update_role,deactivate_role,register_user,list_users,update_user,user_detail,deactivate_user,login_user,logout_user
 
 urlpatterns = [
     path('roles/create/', create_role, name='create-role'),
@@ -11,6 +12,10 @@ urlpatterns = [
     path('users/list/', list_users, name='list_users'),
     path('users/update/<int:pk>/', update_user, name='update_user'),  
     path('users/detail/<int:pk>/', user_detail, name='user_detail'),  
-    path('users/deactivate/<int:pk>/', deactivate_user, name='deactivate_user')
+    path('users/deactivate/<int:pk>/', deactivate_user, name='deactivate_user'),
+
+    path("login/", login_user, name="login_user"),
+    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("logout/", logout_user, name="logout_user"),
    
 ]

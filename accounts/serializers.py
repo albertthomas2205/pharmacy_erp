@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from .models import Role,CustomUser
 from django.contrib.auth.password_validation import validate_password
+from rest_framework_simplejwt.tokens import RefreshToken
+from django.contrib.auth import authenticate
 
 class RoleListSerializer(serializers.ModelSerializer):
     """Lightweight serializer for list operations"""
@@ -63,4 +65,41 @@ class UserDetailSerializer(serializers.ModelSerializer):
         instance.save()
         return instance
     
+
+class LoginSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        username = attrs.get("username")
+        password = attrs.get("password")
+
+        user = authenticate(username=username, password=password)
+        if not user:
+            raise serializers.ValidationError("Invalid credentials")
+        if not user.is_active:
+            raise serializers.ValidationError("User account is disabled")
+
+        attrs["user"] = user
+        return attrs
+
+    def create(self, validated_data):
+        """Return tokens and user info after validation"""
+        user = validated_data["user"]
+        refresh = RefreshToken.for_user(user)
+
+        return {
+            "refresh": str(refresh),
+            "access": str(refresh.access_token),
+            "user": {
+                "id": user.id,
+                "username": user.username,
+                "email": user.email,
+                "mobile": user.mobile,
+                "role": user.role.id if user.role else None,
+                "role_name": user.role.name if user.role else None,
+                "is_active": user.is_active,
+                "created_at": user.created_at,
+            }
+        }
 

@@ -2,13 +2,14 @@ from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.response import Response
 from rest_framework import status
 from .models import Role,CustomUser
-from .serializers import RoleListSerializer, RoleDetailSerializer,UserDetailSerializer,UserListSerializer
+from .serializers import RoleListSerializer, RoleDetailSerializer,UserDetailSerializer,UserListSerializer,LoginSerializer
 from django.core.cache import cache
 from django.db.models import Q
 from .pagination import OptimizedLoopingAdPagination
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 import hashlib
 import json
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 # Rate limiting
 class BurstRateThrottle(UserRateThrottle):
@@ -425,3 +426,56 @@ def deactivate_user(request, pk):
             "is_active": user.is_active
         }
     }, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+@throttle_classes([BurstRateThrottle])
+def login_user(request):
+    """
+    Login view - authenticate user, generate JWT tokens, and return user details
+    """
+    serializer = LoginSerializer(data=request.data)
+    if serializer.is_valid():
+        data = serializer.save()
+
+        # Optional: cache invalidation for session/user cache
+        cache.delete(f"user_session_{data['user']['id']}")
+
+        return Response({
+            "status": "ok",
+            "message": "Login successful",
+            "data": data
+        }, status=status.HTTP_200_OK)
+
+    return Response({
+        "status": "error",
+        "message": "Login failed",
+        "errors": serializer.errors
+    }, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(["POST"])
+@throttle_classes([BurstRateThrottle])
+def logout_user(request):
+    """
+    Logout API - blacklist the refresh token
+    """
+    try:
+        refresh_token = request.data.get("refresh")
+        if not refresh_token:
+            return Response(
+                {"status": "error", "message": "Refresh token is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        token = RefreshToken(refresh_token)
+        token.blacklist()  # ⬅️ adds token to blacklist
+
+        return Response(
+            {"status": "ok", "message": "Logout successful"},
+            status=status.HTTP_200_OK,
+        )
+    except TokenError:
+        return Response(
+            {"status": "error", "message": "Invalid or expired token"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )

@@ -1,0 +1,455 @@
+# views.py
+from rest_framework.decorators import api_view, throttle_classes
+from rest_framework.response import Response
+from rest_framework import status
+from django.core.cache import cache
+import hashlib
+from .models import RoleModulePrivilege,RoleSubModulePrivilege,RoleFunctionalityPrivilege
+from .serializers import RoleModulePrivilegeDetailSerializer,RoleModulePrivilegeListSerializer,RoleSubModulePrivilegeDetailSerializer,RoleSubModulePrivilegeListSerializer,RoleFunctionalityPrivilegeDetailSerializer,RoleFunctionalityPrivilegeListSerializer
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
+from accounts.pagination import OptimizedLoopingAdPagination
+from django.db.models import Q
+
+# Rate limiting
+class BurstRateThrottle(UserRateThrottle):
+    scope = 'burst'
+
+class SustainedRateThrottle(UserRateThrottle):
+    scope = 'sustained'
+
+@api_view(['POST'])
+@throttle_classes([BurstRateThrottle])
+def create_role_module_privilege(request):
+    """
+    Create or update RoleModulePrivilege.
+    If role+module already exists, update instead of creating a duplicate.
+    """
+    role_id = request.data.get("role")
+    module_id = request.data.get("module")
+
+    if not role_id or not module_id:
+        return Response({
+            "status": "error",
+            "message": "Role and Module are required."
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    # Separate privilege flags from role/module
+    privilege_data = {
+        "can_view": request.data.get("can_view", False),
+        "can_add": request.data.get("can_add", False),
+        "can_edit": request.data.get("can_edit", False),
+        "can_delete": request.data.get("can_delete", False),
+    }
+
+    # ✅ Update existing or create new
+    privilege, created = RoleModulePrivilege.objects.update_or_create(
+        role_id=role_id,
+        module_id=module_id,
+        defaults=privilege_data
+    )
+
+    # Cache invalidation
+    cache.delete('role_module_privileges_metadata')
+    cache.delete_pattern('role_module_privileges_list_*')
+
+    current_version = cache.get('role_module_privileges_cache_version', 1)
+    cache.set('role_module_privileges_cache_version', current_version + 1, timeout=None)
+
+    return Response({
+        "status": "ok",
+        "message": "Role-Module privilege saved successfully" if created else "Role-Module privilege updated successfully",
+        "data": RoleModulePrivilegeDetailSerializer(privilege).data
+    }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def list_role_module_privileges(request):
+    """
+    Optimized listing of Role-Module privileges with caching.
+    Supports search by role/module name, filter by role_id,
+    pagination, and returns role/module names.
+    """
+    search_query = request.query_params.get('search', '').strip()
+    role_id = request.query_params.get('role_id')  # ✅ new filter
+    page_number = request.query_params.get('page', 1)
+    page_size = request.query_params.get('page_size', 20)
+
+    # 🔑 Create unique cache key (include role_id)
+    cache_key_data = f"role_module_privileges_{search_query}_{role_id}_{page_number}_{page_size}"
+    cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
+
+    cache_version = cache.get('role_module_privileges_cache_version', 1)
+    versioned_cache_key = f"role_module_privileges_{cache_version}_{cache_key}"
+
+    cached_data = cache.get(versioned_cache_key)
+    if cached_data:
+        return Response({
+            "status": "ok",
+            "message": "Role-Module privileges retrieved successfully (cached)",
+            "data": cached_data
+        }, status=status.HTTP_200_OK)
+
+    # ✅ Base queryset
+    queryset = RoleModulePrivilege.objects.select_related("role", "module").only(
+        "id", "role", "module",
+        "can_view", "can_add", "can_edit", "can_delete",
+        "created_at"
+    )
+
+    # 🔍 Apply role_id filter
+    if role_id:
+        queryset = queryset.filter(role_id=role_id)
+
+    # 🔍 Apply search filter
+    if search_query:
+        queryset = queryset.filter(
+            Q(role__name__icontains=search_query) |
+            Q(module__name__icontains=search_query)
+        )
+
+    # 📄 Pagination
+    paginator = OptimizedLoopingAdPagination()
+    page = paginator.paginate_queryset(queryset, request)
+    serializer = RoleModulePrivilegeListSerializer(page, many=True)
+
+    response_data = paginator.get_paginated_response(serializer.data).data
+
+    cache_data = {
+        'pagination': {
+            'count': response_data['count'],
+            'total_pages': response_data['total_pages'],
+            'current_page': response_data['current_page'],
+            'page_size': response_data['page_size'],
+            'next': response_data['next'],
+            'previous': response_data['previous']
+        },
+        'results': response_data['results']
+    }
+
+    cache.set(versioned_cache_key, cache_data, timeout=180)
+
+    return Response({
+        "status": "ok",
+        "message": "Role-Module privileges retrieved successfully",
+        "data": cache_data
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@throttle_classes([BurstRateThrottle])
+def create_role_submodule_privilege(request):
+    """
+    Create or update RoleSubModulePrivilege.
+    If role+submodule already exists, update instead of creating a duplicate.
+    """
+    role_id = request.data.get("role")
+    submodule_id = request.data.get("submodule")
+
+    if not role_id or not submodule_id:
+        return Response({
+            "status": "error",
+            "message": "Role and Submodule are required."
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    # Separate privilege flags from role/submodule
+    privilege_data = {
+        "can_view": request.data.get("can_view", False),
+        "can_add": request.data.get("can_add", False),
+        "can_edit": request.data.get("can_edit", False),
+        "can_delete": request.data.get("can_delete", False),
+    }
+
+    # ✅ Update existing or create new
+    privilege, created = RoleSubModulePrivilege.objects.update_or_create(
+        role_id=role_id,
+        submodule_id=submodule_id,
+        defaults=privilege_data
+    )
+
+    # Cache invalidation
+    cache.delete('role_submodule_privileges_metadata')
+    cache.delete_pattern('role_submodule_privileges_list_*')
+
+    current_version = cache.get('role_submodule_privileges_cache_version', 1)
+    cache.set('role_submodule_privileges_cache_version', current_version + 1, timeout=None)
+
+    return Response({
+        "status": "ok",
+        "message": "Role-Submodule privilege saved successfully" if created else "Role-Submodule privilege updated successfully",
+        "data": RoleSubModulePrivilegeDetailSerializer(privilege).data
+    }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def list_role_submodule_privileges(request):
+    """
+    Optimized listing of Role-SubModule privileges with caching.
+    Supports search by role/module/submodule name, filter by role_id or module_id,
+    pagination, and returns role/module/submodule names.
+    """
+    search_query = request.query_params.get('search', '').strip()
+    role_id = request.query_params.get('role_id')
+    module_id = request.query_params.get('module_id')  # filter by module via submodule
+    page_number = request.query_params.get('page', 1)
+    page_size = request.query_params.get('page_size', 20)
+
+    # 🔑 Create unique cache key
+    cache_key_data = f"role_submodule_privileges_{search_query}_{role_id}_{module_id}_{page_number}_{page_size}"
+    cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
+
+    cache_version = cache.get('role_submodule_privileges_cache_version', 1)
+    versioned_cache_key = f"role_submodule_privileges_{cache_version}_{cache_key}"
+
+    cached_data = cache.get(versioned_cache_key)
+    if cached_data:
+        return Response({
+            "status": "ok",
+            "message": "Role-SubModule privileges retrieved successfully (cached)",
+            "data": cached_data
+        }, status=status.HTTP_200_OK)
+
+    # ✅ Base queryset
+    queryset = RoleSubModulePrivilege.objects.select_related(
+        "role", "submodule", "submodule__module"
+    ).only(
+        "id", "role", "submodule", "submodule__module",
+        "can_view", "can_add", "can_edit", "can_delete",
+        "created_at"
+    )
+
+    # 🔍 Apply role_id filter
+    if role_id:
+        queryset = queryset.filter(role_id=role_id)
+
+    # 🔍 Apply module_id filter through submodule
+    if module_id:
+        queryset = queryset.filter(submodule__module_id=module_id)
+
+    # 🔍 Apply search filter
+    if search_query:
+        queryset = queryset.filter(
+            Q(role__name__icontains=search_query) |
+            Q(submodule__name__icontains=search_query) |
+            Q(submodule__module__name__icontains=search_query)
+        )
+
+    # 📄 Pagination
+    paginator = OptimizedLoopingAdPagination()
+    page = paginator.paginate_queryset(queryset, request)
+    serializer = RoleSubModulePrivilegeListSerializer(page, many=True)
+
+    response_data = paginator.get_paginated_response(serializer.data).data
+
+    cache_data = {
+        'pagination': {
+            'count': response_data['count'],
+            'total_pages': response_data['total_pages'],
+            'current_page': response_data['current_page'],
+            'page_size': response_data['page_size'],
+            'next': response_data['next'],
+            'previous': response_data['previous']
+        },
+        'results': response_data['results']
+    }
+
+    cache.set(versioned_cache_key, cache_data, timeout=180)
+
+    return Response({
+        "status": "ok",
+        "message": "Role-SubModule privileges retrieved successfully",
+        "data": cache_data
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@throttle_classes([BurstRateThrottle])
+def create_role_functionality_privilege(request):
+    """
+    Create or update RoleFunctionalityPrivilege.
+    If role+functionality already exists, update instead of creating a duplicate.
+    """
+    role_id = request.data.get("role")
+    functionality_id = request.data.get("functionality")
+
+    if not role_id or not functionality_id:
+        return Response({
+            "status": "error",
+            "message": "Role and Functionality are required."
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    # Separate privilege flags from role/functionality
+    privilege_data = {
+        "can_view": request.data.get("can_view", False),
+        "can_add": request.data.get("can_add", False),
+        "can_edit": request.data.get("can_edit", False),
+        "can_delete": request.data.get("can_delete", False),
+    }
+
+    # ✅ Update existing or create new
+    privilege, created = RoleFunctionalityPrivilege.objects.update_or_create(
+        role_id=role_id,
+        functionality_id=functionality_id,
+        defaults=privilege_data
+    )
+
+    # Cache invalidation
+    cache.delete('role_functionality_privileges_metadata')
+    cache.delete_pattern('role_functionality_privileges_list_*')
+
+    current_version = cache.get('role_functionality_privileges_cache_version', 1)
+    cache.set('role_functionality_privileges_cache_version', current_version + 1, timeout=None)
+
+    return Response({
+        "status": "ok",
+        "message": "Role-Functionality privilege saved successfully" if created else "Role-Functionality privilege updated successfully",
+        "data": RoleFunctionalityPrivilegeDetailSerializer(privilege).data
+    }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def list_role_functionality_privileges(request):
+    """
+    Optimized listing of Role-Functionality privileges with caching.
+    Supports search by role/module/submodule/functionality name,
+    filter by role_id, module_id, submodule_id, pagination,
+    and returns all names.
+    """
+    search_query = request.query_params.get('search', '').strip()
+    role_id = request.query_params.get('role_id')
+    module_id = request.query_params.get('module_id')  # filter via functionality.submodule.module
+    submodule_id = request.query_params.get('submodule_id')  # filter via functionality.submodule
+    page_number = request.query_params.get('page', 1)
+    page_size = request.query_params.get('page_size', 20)
+
+    # 🔑 Unique cache key
+    cache_key_data = f"role_functionality_privileges_{search_query}_{role_id}_{module_id}_{submodule_id}_{page_number}_{page_size}"
+    cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
+
+    cache_version = cache.get('role_functionality_privileges_cache_version', 1)
+    versioned_cache_key = f"role_functionality_privileges_{cache_version}_{cache_key}"
+
+    cached_data = cache.get(versioned_cache_key)
+    if cached_data:
+        return Response({
+            "status": "ok",
+            "message": "Role-Functionality privileges retrieved successfully (cached)",
+            "data": cached_data
+        }, status=status.HTTP_200_OK)
+
+    # ✅ Base queryset
+    queryset = RoleFunctionalityPrivilege.objects.select_related(
+        "role", "functionality", "functionality__submodule", "functionality__submodule__module"
+    ).only(
+        "id", "role", "functionality", "functionality__submodule", "functionality__submodule__module",
+        "can_view", "can_add", "can_edit", "can_delete",
+        "created_at"
+    )
+
+    # 🔍 Apply filters
+    if role_id:
+        queryset = queryset.filter(role_id=role_id)
+    if module_id:
+        queryset = queryset.filter(functionality__submodule__module_id=module_id)
+    if submodule_id:
+        queryset = queryset.filter(functionality__submodule_id=submodule_id)
+
+    # 🔍 Search filter
+    if search_query:
+        queryset = queryset.filter(
+            Q(role__name__icontains=search_query) |
+            Q(functionality__name__icontains=search_query) |
+            Q(functionality__submodule__name__icontains=search_query) |
+            Q(functionality__submodule__module__name__icontains=search_query)
+        )
+
+    # 📄 Pagination
+    paginator = OptimizedLoopingAdPagination()
+    page = paginator.paginate_queryset(queryset, request)
+    serializer = RoleFunctionalityPrivilegeListSerializer(page, many=True)
+
+    response_data = paginator.get_paginated_response(serializer.data).data
+
+    cache_data = {
+        'pagination': {
+            'count': response_data['count'],
+            'total_pages': response_data['total_pages'],
+            'current_page': response_data['current_page'],
+            'page_size': response_data['page_size'],
+            'next': response_data['next'],
+            'previous': response_data['previous']
+        },
+        'results': response_data['results']
+    }
+
+    cache.set(versioned_cache_key, cache_data, timeout=180)
+
+    return Response({
+        "status": "ok",
+        "message": "Role-Functionality privileges retrieved successfully",
+        "data": cache_data
+    }, status=status.HTTP_200_OK)
+
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def get_role_privileges(request, role_id):
+    """
+    Get all privileges for a role (modules, submodules, functionalities) 
+    with caching and pagination.
+    """
+    page_number = request.query_params.get('page', 1)
+    page_size = request.query_params.get('page_size', 20)
+
+    # 🔑 Unique cache key for role + pagination
+    cache_key_data = f"role_privileges_{role_id}_{page_number}_{page_size}"
+    cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
+
+    cache_version = cache.get('role_privileges_cache_version', 1)
+    versioned_cache_key = f"role_privileges_{cache_version}_{cache_key}"
+
+    cached_data = cache.get(versioned_cache_key)
+    if cached_data:
+        return Response({
+            "status": "ok",
+            "message": "Privileges retrieved successfully (cached)",
+            "data": cached_data
+        })
+
+    # ✅ Querysets
+    module_qs = RoleModulePrivilege.objects.filter(role_id=role_id).select_related("module")
+    submodule_qs = RoleSubModulePrivilege.objects.filter(role_id=role_id).select_related("submodule__module")
+    functionality_qs = RoleFunctionalityPrivilege.objects.filter(role_id=role_id).select_related("functionality__submodule__module")
+
+    # 📄 Paginate module privileges
+    module_paginator = OptimizedLoopingAdPagination()
+    module_page = module_paginator.paginate_queryset(module_qs, request)
+    module_data = module_paginator.get_paginated_response(RoleModulePrivilegeListSerializer(module_page, many=True).data).data
+
+    # 📄 Paginate submodule privileges
+    submodule_paginator = OptimizedLoopingAdPagination()
+    submodule_page = submodule_paginator.paginate_queryset(submodule_qs, request)
+    submodule_data = submodule_paginator.get_paginated_response(RoleSubModulePrivilegeListSerializer(submodule_page, many=True).data).data
+
+    # 📄 Paginate functionality privileges
+    functionality_paginator = OptimizedLoopingAdPagination()
+    functionality_page = functionality_paginator.paginate_queryset(functionality_qs, request)
+    functionality_data = functionality_paginator.get_paginated_response(RoleFunctionalityPrivilegeListSerializer(functionality_page, many=True).data).data
+
+    cache_data = {
+        "modules": module_data,
+        "submodules": submodule_data,
+        "functionalities": functionality_data
+    }
+
+    cache.set(versioned_cache_key, cache_data, timeout=180)
+
+    return Response({
+        "status": "ok",
+        "message": "Privileges retrieved successfully",
+        "data": cache_data
+    })

@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
+from datetime import timedelta
 
 from decouple import config
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -42,7 +43,8 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'corsheaders',
     'accounts',
-    'module'
+    'module',
+    'privillage'
     
 ]
 
@@ -177,6 +179,15 @@ CACHES = {
         "KEY_PREFIX": "pharmacy",
         "VERSION": 1,
     }
+}
+
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),   # Access token expires in 15 min
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),      # Refresh token valid for 7 days
+    "ROTATE_REFRESH_TOKENS": True,                    # Issue new refresh token on refresh
+    "BLACKLIST_AFTER_ROTATION": True,                 # Old refresh tokens can't be reused
+    "AUTH_HEADER_TYPES": ("Bearer",),                 # Authorization: Bearer <token>
 }
 
 
