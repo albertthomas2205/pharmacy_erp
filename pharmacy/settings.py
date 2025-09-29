@@ -44,8 +44,10 @@ INSTALLED_APPS = [
     'corsheaders',
     'accounts',
     'module',
-    'privillage'
-    
+    'privillage',
+    'category',
+    'drug',
+    'file_module'
 ]
 
 REST_FRAMEWORK = {
@@ -190,4 +192,4 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),                 # Authorization: Bearer <token>
 }
 
-
+CORS_ALLOW_ALL_ORIGINS = True
