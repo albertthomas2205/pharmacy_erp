@@ -40,7 +40,6 @@ class ClassListSerializer(serializers.ModelSerializer):
             'sub_category_code',
             'description',
             'category',
-            'category_name',
             'is_active',
             'created_at',
         ]
