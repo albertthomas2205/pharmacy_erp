@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-v08ehjvt^xhdb_a8!13nr-#t!ba+)esjk%h2t*u0##)k_i6ju7
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -44,8 +44,10 @@ INSTALLED_APPS = [
     'corsheaders',
     'accounts',
     'module',
-    'privillage'
-    
+    'privillage',
+    'category',
+    'drug',
+    'file_module'
 ]
 
 REST_FRAMEWORK = {
@@ -190,4 +192,4 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),                 # Authorization: Bearer <token>
 }
 
-
+CORS_ALLOW_ALL_ORIGINS = True

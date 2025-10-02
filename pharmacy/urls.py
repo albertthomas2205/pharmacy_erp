@@ -22,4 +22,6 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')), 
     path('module/',include('module.urls')) ,
     path('Privilege/',include('privillage.urls')),
+    path('category/',include('category.urls')),
+    path('drug/',include('drug.urls')),
 ]
