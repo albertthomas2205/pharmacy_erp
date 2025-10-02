@@ -5,7 +5,6 @@ class Unit(models.Model):
     description = models.CharField(max_length=200)
     abbreviation = models.CharField(max_length=20, blank=True, null=True)
     order_level = models.IntegerField(default=0)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -58,7 +57,6 @@ class Tax(models.Model):
     st_educess = models.DecimalField(max_digits=8, decimal_places=2, default=0)
     old_tax = models.DecimalField(max_digits=8, decimal_places=2, default=0)
     
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -78,7 +76,6 @@ class Tax(models.Model):
 class SupplierCategory(models.Model):
     category_code = models.CharField(max_length=50, unique=True)
     category_name = models.CharField(max_length=200)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -124,7 +121,6 @@ class SlabMaster(models.Model):
 class ProductGroup(models.Model):
     product_group_code = models.CharField(max_length=50, unique=True)
     product_group_name = models.CharField(max_length=200)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -144,7 +140,6 @@ class ProductGroup(models.Model):
 class Packing(models.Model):
     packing_code = models.CharField(max_length=50, unique=True)
     packing_name = models.CharField(max_length=200)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -166,7 +161,6 @@ class MasterReason(models.Model):
     reason_name = models.CharField(max_length=200)
     lock_batch = models.BooleanField(default=False)
     transaction_type = models.CharField(max_length=50)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -202,7 +196,6 @@ class MarginMatrix(models.Model):
     rate_mode = models.CharField(max_length=50, choices=RATE_MODE_CHOICES)
     matrix = models.CharField(max_length=100, blank=True, null=True)
     department = models.CharField(max_length=100, blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -222,7 +215,6 @@ class MarginMatrix(models.Model):
 class RackMaster(models.Model):
     rack_code = models.CharField(max_length=50, unique=True)
     rack_description = models.CharField(max_length=200)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -259,7 +251,6 @@ class Location(models.Model):
     rate_type = models.CharField(max_length=50, blank=True, null=True)
     stock_adjustment = models.BooleanField(default=False)
     
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -279,7 +270,6 @@ class Location(models.Model):
 class IndentProductGroup(models.Model):
     indent_product_code = models.CharField(max_length=50, unique=True)
     indent_product_name = models.CharField(max_length=200)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -300,7 +290,6 @@ class HSN(models.Model):
     code = models.CharField(max_length=50, unique=True)
     short_description = models.CharField(max_length=100)
     description = models.TextField(blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -320,7 +309,6 @@ class HSN(models.Model):
 class StoreCluster(models.Model):
     code = models.CharField(max_length=50, unique=True)
     name = models.CharField(max_length=200)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -348,7 +336,6 @@ class ExciseDuty(models.Model):
     edu_cess = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     shedu_cess = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     remarks = models.TextField(blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -371,7 +358,6 @@ class Dosage(models.Model):
     abbreviation = models.CharField(max_length=50, blank=True, null=True)
     color = models.CharField(max_length=50, blank=True, null=True)
     dosage_details = models.TextField(blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -392,7 +378,6 @@ class Designation(models.Model):
     designation_code = models.CharField(max_length=50, unique=True)
     designation_name = models.CharField(max_length=200)
     abbreviation = models.CharField(max_length=50, blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -414,7 +399,6 @@ class DeliverySlab(models.Model):
     description = models.CharField(max_length=200)
     from_time = models.TimeField()
     to_time = models.TimeField()
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -438,7 +422,6 @@ class Currency(models.Model):
     exchange_rate = models.DecimalField(max_digits=12, decimal_places=4, default=1.0)
     currency_denomination = models.CharField(max_length=50, blank=True, null=True)
     color = models.CharField(max_length=50, blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -458,7 +441,6 @@ class Currency(models.Model):
 class Brand(models.Model):
     brand_code = models.CharField(max_length=50, unique=True)
     brand_name = models.CharField(max_length=200)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -487,7 +469,6 @@ class CreditDebitMaster(models.Model):
     cost_calculation_on = models.CharField(max_length=50, blank=True, null=True)
     sac_code = models.CharField(max_length=50, blank=True, null=True)
     is_narration_compulsory = models.BooleanField(default=False)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -509,7 +490,6 @@ class CardType(models.Model):
     description = models.CharField(max_length=200)
     service_charge_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     charge_modifiable = models.BooleanField(default=False)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -530,7 +510,6 @@ class Coupon(models.Model):
     coupon_type = models.CharField(max_length=50)
     coupon_description = models.CharField(max_length=200)
     other_charge_code = models.CharField(max_length=50, blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -555,7 +534,6 @@ class DeliveryType(models.Model):
     settlement_type = models.CharField(max_length=50, blank=True, null=True)
     is_tracking_needed = models.BooleanField(default=False)
     enable_delivery_address = models.BooleanField(default=False)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -579,7 +557,6 @@ class OtherPaymentMode(models.Model):
     allowed_in_bill = models.BooleanField(default=False)
     allowed_in_payment = models.BooleanField(default=False)
     allowed_in_receipt = models.BooleanField(default=False)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -600,7 +577,6 @@ class Email(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     mail_id = models.EmailField(unique=True)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -622,7 +598,6 @@ class Country(models.Model):
     country_name = models.CharField(max_length=200)
     abbreviation = models.CharField(max_length=10, blank=True, null=True)
     is_gcc = models.BooleanField(default=False)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -644,7 +619,6 @@ class CustomerCategory(models.Model):
     category_name = models.CharField(max_length=200)
     max_purchase_value_per_month = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     rate_category = models.CharField(max_length=50, blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
