@@ -24,4 +24,5 @@ urlpatterns = [
     path('Privilege/',include('privillage.urls')),
     path('category/',include('category.urls')),
     path('drug/',include('drug.urls')),
+    path('file_module/',include('file_module.urls')),
 ]

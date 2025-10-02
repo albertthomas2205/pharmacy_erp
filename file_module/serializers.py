@@ -38,7 +38,6 @@ class UnitListSerializer(serializers.ModelSerializer):
             'description',
             'abbreviation',
             'order_level',
-            'is_updated',
             'is_active',
             'created_at',
         ]
@@ -52,11 +51,10 @@ class UnitUpsertSerializer(serializers.ModelSerializer):
             'description',
             'abbreviation',
             'order_level',
-            'is_updated',
+            'is_active',
         ]
 
 class TaxListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Tax
         fields = [
@@ -82,14 +80,12 @@ class TaxListSerializer(serializers.ModelSerializer):
             'st_cess',
             'st_educess',
             'old_tax',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class TaxUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Tax
         fields = [
@@ -114,35 +110,31 @@ class TaxUpsertSerializer(serializers.ModelSerializer):
             'st_cess',
             'st_educess',
             'old_tax',
-            'is_updated',
+            'is_active'
         ]
 
 class SupplierCategoryListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = SupplierCategory
         fields = [
             'id',
             'category_code',
             'category_name',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class SupplierCategoryUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = SupplierCategory
         fields = [
             'category_code',
             'category_name',
-            'is_updated',
+            'is_active'
         ]
 
 class SlabMasterListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = SlabMaster
         fields = [
@@ -157,7 +149,6 @@ class SlabMasterListSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class SlabMasterUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = SlabMaster
         fields = [
@@ -168,55 +159,46 @@ class SlabMasterUpsertSerializer(serializers.ModelSerializer):
         ]
 
 class ProductGroupListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = ProductGroup
         fields = [
             'id',
             'product_group_code',
             'product_group_name',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class ProductGroupUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = ProductGroup
         fields = [
             'product_group_code',
             'product_group_name',
-            'is_updated',
         ]
 
 class PackingListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Packing
         fields = [
             'id',
             'packing_code',
             'packing_name',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class PackingUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Packing
         fields = [
             'packing_code',
             'packing_name',
-            'is_updated',
         ]
 
 class MasterReasonListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = MasterReason
         fields = [
@@ -225,14 +207,12 @@ class MasterReasonListSerializer(serializers.ModelSerializer):
             'reason_name',
             'lock_batch',
             'transaction_type',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class MasterReasonUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = MasterReason
         fields = [
@@ -240,11 +220,9 @@ class MasterReasonUpsertSerializer(serializers.ModelSerializer):
             'reason_name',
             'lock_batch',
             'transaction_type',
-            'is_updated',
         ]
 
 class MarginMatrixListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = MarginMatrix
         fields = [
@@ -257,14 +235,12 @@ class MarginMatrixListSerializer(serializers.ModelSerializer):
             'rate_mode',
             'matrix',
             'department',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class MarginMatrixUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = MarginMatrix
         fields = [
@@ -276,35 +252,29 @@ class MarginMatrixUpsertSerializer(serializers.ModelSerializer):
             'rate_mode',
             'matrix',
             'department',
-            'is_updated',
         ]
 
 class RackMasterListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = RackMaster
         fields = [
             'id',
             'rack_code',
             'rack_description',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class RackMasterUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = RackMaster
         fields = [
             'rack_code',
             'rack_description',
-            'is_updated',
         ]
 
 class LocationListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Location
         fields = [
@@ -324,14 +294,12 @@ class LocationListSerializer(serializers.ModelSerializer):
             'consider_least_uom',
             'rate_type',
             'stock_adjustment',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class LocationUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Location
         fields = [
@@ -350,35 +318,29 @@ class LocationUpsertSerializer(serializers.ModelSerializer):
             'consider_least_uom',
             'rate_type',
             'stock_adjustment',
-            'is_updated',
         ]
 
 class IndentProductGroupListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = IndentProductGroup
         fields = [
             'id',
             'indent_product_code',
             'indent_product_name',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class IndentProductGroupUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = IndentProductGroup
         fields = [
             'indent_product_code',
             'indent_product_name',
-            'is_updated',
         ]
 
 class HSNListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = HSN
         fields = [
@@ -386,49 +348,41 @@ class HSNListSerializer(serializers.ModelSerializer):
             'code',
             'short_description',
             'description',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class HSNUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = HSN
         fields = [
             'code',
             'short_description',
             'description',
-            'is_updated',
         ]
 
 class StoreClusterListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = StoreCluster
         fields = [
             'id',
             'code',
             'name',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class StoreClusterUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = StoreCluster
         fields = [
             'code',
             'name',
-            'is_updated',
         ]
 
 class ExciseDutyListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = ExciseDuty
         fields = [
@@ -443,14 +397,12 @@ class ExciseDutyListSerializer(serializers.ModelSerializer):
             'edu_cess',
             'shedu_cess',
             'remarks',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class ExciseDutyUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = ExciseDuty
         fields = [
@@ -464,11 +416,9 @@ class ExciseDutyUpsertSerializer(serializers.ModelSerializer):
             'edu_cess',
             'shedu_cess',
             'remarks',
-            'is_updated',
         ]
 
 class DosageListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Dosage
         fields = [
@@ -478,14 +428,12 @@ class DosageListSerializer(serializers.ModelSerializer):
             'abbreviation',
             'color',
             'dosage_details',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class DosageUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Dosage
         fields = [
@@ -494,11 +442,9 @@ class DosageUpsertSerializer(serializers.ModelSerializer):
             'abbreviation',
             'color',
             'dosage_details',
-            'is_updated',
         ]
 
 class DesignationListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Designation
         fields = [
@@ -506,25 +452,21 @@ class DesignationListSerializer(serializers.ModelSerializer):
             'designation_code',
             'designation_name',
             'abbreviation',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class DesignationUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Designation
         fields = [
             'designation_code',
             'designation_name',
             'abbreviation',
-            'is_updated',
         ]
 
 class DeliverySlabListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = DeliverySlab
         fields = [
@@ -533,14 +475,12 @@ class DeliverySlabListSerializer(serializers.ModelSerializer):
             'description',
             'from_time',
             'to_time',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class DeliverySlabUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = DeliverySlab
         fields = [
@@ -548,11 +488,9 @@ class DeliverySlabUpsertSerializer(serializers.ModelSerializer):
             'description',
             'from_time',
             'to_time',
-            'is_updated',
         ]
 
 class CurrencyListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Currency
         fields = [
@@ -563,14 +501,12 @@ class CurrencyListSerializer(serializers.ModelSerializer):
             'exchange_rate',
             'currency_denomination',
             'color',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class CurrencyUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Currency
         fields = [
@@ -580,35 +516,29 @@ class CurrencyUpsertSerializer(serializers.ModelSerializer):
             'exchange_rate',
             'currency_denomination',
             'color',
-            'is_updated',
         ]
 
 class BrandListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Brand
         fields = [
             'id',
             'brand_code',
             'brand_name',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class BrandUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Brand
         fields = [
             'brand_code',
             'brand_name',
-            'is_updated',
         ]
 
 class CreditDebitMasterListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = CreditDebitMaster
         fields = [
@@ -624,14 +554,12 @@ class CreditDebitMasterListSerializer(serializers.ModelSerializer):
             'cost_calculation_on',
             'sac_code',
             'is_narration_compulsory',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class CreditDebitMasterUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = CreditDebitMaster
         fields = [
@@ -646,11 +574,9 @@ class CreditDebitMasterUpsertSerializer(serializers.ModelSerializer):
             'cost_calculation_on',
             'sac_code',
             'is_narration_compulsory',
-            'is_updated',
         ]
 
 class CardTypeListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = CardType
         fields = [
@@ -659,14 +585,12 @@ class CardTypeListSerializer(serializers.ModelSerializer):
             'description',
             'service_charge_percentage',
             'charge_modifiable',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class CardTypeUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = CardType
         fields = [
@@ -674,11 +598,9 @@ class CardTypeUpsertSerializer(serializers.ModelSerializer):
             'description',
             'service_charge_percentage',
             'charge_modifiable',
-            'is_updated',
         ]
 
 class CouponListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Coupon
         fields = [
@@ -686,25 +608,21 @@ class CouponListSerializer(serializers.ModelSerializer):
             'coupon_type',
             'coupon_description',
             'other_charge_code',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class CouponUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Coupon
         fields = [
             'coupon_type',
             'coupon_description',
             'other_charge_code',
-            'is_updated',
         ]
 
 class DeliveryTypeListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = DeliveryType
         fields = [
@@ -716,14 +634,12 @@ class DeliveryTypeListSerializer(serializers.ModelSerializer):
             'settlement_type',
             'is_tracking_needed',
             'enable_delivery_address',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class DeliveryTypeUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = DeliveryType
         fields = [
@@ -734,11 +650,9 @@ class DeliveryTypeUpsertSerializer(serializers.ModelSerializer):
             'settlement_type',
             'is_tracking_needed',
             'enable_delivery_address',
-            'is_updated',
         ]
 
 class OtherPaymentModeListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = OtherPaymentMode
         fields = [
@@ -749,14 +663,12 @@ class OtherPaymentModeListSerializer(serializers.ModelSerializer):
             'allowed_in_bill',
             'allowed_in_payment',
             'allowed_in_receipt',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class OtherPaymentModeUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = OtherPaymentMode
         fields = [
@@ -766,11 +678,9 @@ class OtherPaymentModeUpsertSerializer(serializers.ModelSerializer):
             'allowed_in_bill',
             'allowed_in_payment',
             'allowed_in_receipt',
-            'is_updated',
         ]
 
 class EmailListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Email
         fields = [
@@ -778,25 +688,21 @@ class EmailListSerializer(serializers.ModelSerializer):
             'first_name',
             'last_name',
             'mail_id',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class EmailUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Email
         fields = [
             'first_name',
             'last_name',
             'mail_id',
-            'is_updated',
         ]
 
 class CountryListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Country
         fields = [
@@ -805,14 +711,12 @@ class CountryListSerializer(serializers.ModelSerializer):
             'country_name',
             'abbreviation',
             'is_gcc',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class CountryUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Country
         fields = [
@@ -820,11 +724,9 @@ class CountryUpsertSerializer(serializers.ModelSerializer):
             'country_name',
             'abbreviation',
             'is_gcc',
-            'is_updated',
         ]
 
 class CustomerCategoryListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = CustomerCategory
         fields = [
@@ -833,14 +735,12 @@ class CustomerCategoryListSerializer(serializers.ModelSerializer):
             'category_name',
             'max_purchase_value_per_month',
             'rate_category',
-            'is_updated',
             'is_active',
             'created_at',
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
 class CustomerCategoryUpsertSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = CustomerCategory
         fields = [
@@ -848,5 +748,4 @@ class CustomerCategoryUpsertSerializer(serializers.ModelSerializer):
             'category_name',
             'max_purchase_value_per_month',
             'rate_category',
-            'is_updated',
         ]
