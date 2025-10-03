@@ -47,7 +47,8 @@ INSTALLED_APPS = [
     'privillage',
     'category',
     'drug',
-    'file_module'
+    'file_module',
+    'city'
 ]
 
 REST_FRAMEWORK = {
