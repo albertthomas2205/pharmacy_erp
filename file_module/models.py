@@ -21,8 +21,6 @@ class Unit(models.Model):
     def __str__(self):
         return f"{self.code} → {self.description}"
 
-from django.db import models
-
 class Tax(models.Model):
     TAX_MODE_CHOICES = [
         ('GST', 'GST'),

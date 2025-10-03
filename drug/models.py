@@ -24,8 +24,6 @@ class Drug(models.Model):
     def __str__(self):
         return f"{self.drug_code} → {self.drug_name}"
 
-from django.db import models
-
 class DrugManufacturer(models.Model):
     drug_mfr_code = models.CharField(max_length=50, unique=True)
     drug_mfr_name = models.CharField(max_length=200)

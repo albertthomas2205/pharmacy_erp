@@ -1,5 +1,33 @@
 from django.urls import path
-from .views import *
+from .views import (
+    create_unit, list_units, update_unit, unit_detail, deactivate_unit,
+    create_tax, list_taxes, update_tax, tax_detail, deactivate_tax,
+    create_supplier_category, list_supplier_categories, update_supplier_category, supplier_category_detail, deactivate_supplier_category,
+    create_slab_master, list_slab_masters, update_slab_master, slab_master_detail, deactivate_slab_master,
+    create_product_group, list_product_groups, update_product_group, product_group_detail, deactivate_product_group,
+    create_packing, list_packings, update_packing, packing_detail, deactivate_packing,
+    create_master_reason, list_master_reasons, update_master_reason, master_reason_detail, deactivate_master_reason,
+    create_margin_matrix, list_margin_matrices, update_margin_matrix, margin_matrix_detail, deactivate_margin_matrix,
+    create_rack_master, list_rack_masters, update_rack_master, rack_master_detail, deactivate_rack_master,
+    create_location, list_locations, update_location, location_detail, deactivate_location,
+    create_indent_product_group, list_indent_product_groups, update_indent_product_group, indent_product_group_detail, deactivate_indent_product_group,
+    create_hsn, list_hsns, update_hsn, hsn_detail, deactivate_hsn,
+    create_store_cluster, list_store_clusters, update_store_cluster, store_cluster_detail, deactivate_store_cluster,
+    create_excise_duty, list_excise_duties, update_excise_duty, excise_duty_detail, deactivate_excise_duty,
+    create_dosage, list_dosages, update_dosage, dosage_detail, deactivate_dosage,
+    create_designation, list_designations, update_designation, designation_detail, deactivate_designation,
+    create_delivery_slab, list_delivery_slabs, update_delivery_slab, delivery_slab_detail, deactivate_delivery_slab,
+    create_currency, list_currencies, update_currency, currency_detail, deactivate_currency,
+    create_brand, list_brands, update_brand, brand_detail, deactivate_brand,
+    create_credit_debit, list_credit_debits, update_credit_debit, credit_debit_detail, deactivate_credit_debit,
+    create_card_type, list_card_types, update_card_type, card_type_detail, deactivate_card_type,
+    create_coupon, list_coupons, update_coupon, coupon_detail, deactivate_coupon,
+    create_delivery_type, list_delivery_types, update_delivery_type, delivery_type_detail, deactivate_delivery_type,
+    create_other_payment_mode, list_other_payment_modes, update_other_payment_mode, other_payment_mode_detail, deactivate_other_payment_mode,
+    create_email, list_emails, update_email, email_detail, deactivate_email,
+    create_country, list_countries, update_country, country_detail, deactivate_country,
+    create_customer_category, list_customer_categories, update_customer_category, customer_category_detail, deactivate_customer_category
+)
 
 urlpatterns = [
     # =========================
