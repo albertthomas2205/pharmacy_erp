@@ -697,3 +697,6 @@ def area_detail(request, pk):
         "data": serializer.data
     }, status=200)
 
+
+
+

@@ -49,7 +49,8 @@ INSTALLED_APPS = [
     'category',
     'drug',
     'file_module',
-    'city'
+    'city',
+    'company',
 ]
 
 REST_FRAMEWORK = {
