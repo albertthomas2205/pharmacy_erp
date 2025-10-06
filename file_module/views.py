@@ -3152,7 +3152,6 @@ def deactivate_email(request, pk):
 
 @api_view(['POST'])
 @throttle_classes([BurstRateThrottle])
-@permission_classes([IsAuthenticated])
 def create_country(request):
     serializer = CountryUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -3165,7 +3164,6 @@ def create_country(request):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def list_countries(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -3212,7 +3210,6 @@ def list_countries(request):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def country_detail(request, pk):
     try:
         obj = Country.objects.get(pk=pk)
@@ -3222,7 +3219,6 @@ def country_detail(request, pk):
 
 @api_view(['PUT', 'PATCH'])
 @throttle_classes([UpdateRateThrottle])
-@permission_classes([IsAuthenticated])
 def update_country(request, pk):
     try:
         obj = Country.objects.get(pk=pk)
@@ -3241,7 +3237,6 @@ def update_country(request, pk):
 
 @api_view(['DELETE'])
 @throttle_classes([DeleteRateThrottle])
-@permission_classes([IsAuthenticated])
 def deactivate_country(request, pk):
     try:
         obj = Country.objects.get(pk=pk)
