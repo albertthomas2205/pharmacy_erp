@@ -49,7 +49,6 @@ class DeleteRateThrottle(UserRateThrottle):
 
 @api_view(['POST'])
 @throttle_classes([BurstRateThrottle])
-@permission_classes([IsAuthenticated])
 def create_unit(request):
     try:
         serializer = UnitUpsertSerializer(data=request.data)
@@ -69,7 +68,6 @@ def create_unit(request):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def list_units(request):
     try:
         search_query = request.query_params.get('search', '').strip()
@@ -114,7 +112,6 @@ def list_units(request):
 
 @api_view(['PUT', 'PATCH'])
 @throttle_classes([UpdateRateThrottle])
-@permission_classes([IsAuthenticated])
 def update_unit(request, pk):
     try:
         obj = Unit.objects.get(pk=pk)
@@ -133,7 +130,6 @@ def update_unit(request, pk):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def unit_detail(request, pk):
     try:
         obj = Unit.objects.get(pk=pk)
@@ -145,7 +141,6 @@ def unit_detail(request, pk):
 
 @api_view(['DELETE'])
 @throttle_classes([DeleteRateThrottle])
-@permission_classes([IsAuthenticated])
 def deactivate_unit(request, pk):
     try:
         obj = Unit.objects.get(pk=pk)

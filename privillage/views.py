@@ -5,10 +5,13 @@ from rest_framework import status
 from django.core.cache import cache
 import hashlib
 from .models import RoleModulePrivilege,RoleSubModulePrivilege,RoleFunctionalityPrivilege
-from .serializers import RoleModulePrivilegeDetailSerializer,RoleModulePrivilegeListSerializer,RoleSubModulePrivilegeDetailSerializer,RoleSubModulePrivilegeListSerializer,RoleFunctionalityPrivilegeDetailSerializer,RoleFunctionalityPrivilegeListSerializer
+from .serializers import (RoleModulePrivilegeDetailSerializer,RoleModulePrivilegeListSerializer,RoleSubModulePrivilegeDetailSerializer,RoleSubModulePrivilegeListSerializer,
+                          RoleFunctionalityPrivilegeDetailSerializer,RoleFunctionalityPrivilegeListSerializer,RoleSubModulePrivilegeFormattedSerializer,RoleSubModulePrivilegeSerializer)
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from accounts.pagination import OptimizedLoopingAdPagination
 from django.db.models import Q
+from module.models import SubModule,FunctionDefinition
+from module.serializers import SubModuleListSerializer1,FunctionDefinitionSerializer
 
 # Rate limiting
 class BurstRateThrottle(UserRateThrottle):
@@ -187,19 +190,19 @@ def create_role_submodule_privilege(request):
 def list_role_submodule_privileges(request):
     """
     Optimized listing of Role-SubModule privileges with caching.
-    Supports search by role/module/submodule name, filter by role_id or module_id,
+    Supports search by role/module/submodule name, filter by role_id, module_id, or submodule_id,
     pagination, and returns role/module/submodule names.
     """
     search_query = request.query_params.get('search', '').strip()
     role_id = request.query_params.get('role_id')
-    module_id = request.query_params.get('module_id')  # filter by module via submodule
+    module_id = request.query_params.get('module_id')   # filter by module via submodule
+    submodule_id = request.query_params.get('submodule_id')  # ✅ new filter
     page_number = request.query_params.get('page', 1)
     page_size = request.query_params.get('page_size', 20)
 
     # 🔑 Create unique cache key
-    cache_key_data = f"role_submodule_privileges_{search_query}_{role_id}_{module_id}_{page_number}_{page_size}"
+    cache_key_data = f"role_submodule_privileges_{search_query}_{role_id}_{module_id}_{submodule_id}_{page_number}_{page_size}"
     cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
-
     cache_version = cache.get('role_submodule_privileges_cache_version', 1)
     versioned_cache_key = f"role_submodule_privileges_{cache_version}_{cache_key}"
 
@@ -221,12 +224,19 @@ def list_role_submodule_privileges(request):
     )
 
     # 🔍 Apply role_id filter
-    if role_id:
-        queryset = queryset.filter(role_id=role_id)
+    if role_id and role_id.isdigit():
+        queryset = queryset.filter(role_id=int(role_id))
 
     # 🔍 Apply module_id filter through submodule
-    if module_id:
-        queryset = queryset.filter(submodule__module_id=module_id)
+    if module_id and module_id.isdigit():
+        queryset = queryset.filter(submodule__module_id=int(module_id))
+
+    # 🔍 ✅ Apply submodule_id filter
+    if submodule_id:
+        # allow multiple submodule IDs separated by commas
+        submodule_ids = [int(sid) for sid in submodule_id.split(',') if sid.strip().isdigit()]
+        if submodule_ids:
+            queryset = queryset.filter(submodule_id__in=submodule_ids)
 
     # 🔍 Apply search filter
     if search_query:
@@ -262,6 +272,7 @@ def list_role_submodule_privileges(request):
         "message": "Role-SubModule privileges retrieved successfully",
         "data": cache_data
     }, status=status.HTTP_200_OK)
+
 
 
 @api_view(['POST'])
@@ -453,3 +464,138 @@ def get_role_privileges(request, role_id):
         "message": "Privileges retrieved successfully",
         "data": cache_data
     })
+
+
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def list_submodule_form_privileges(request):
+    """
+    List Role-SubModule privileges in nested format with caching.
+    Supports search by role/module/submodule name,
+    filtering by role_id, module_id, submodule_id,
+    pagination, and returns nested privileges.
+    """
+    search_query = request.query_params.get('search', '').strip()
+    role_id = request.query_params.get('role_id')
+    module_id = request.query_params.get('module_id')
+    submodule_param = request.query_params.get('submodule_id')  # single or comma-separated
+    page_number = request.query_params.get('page', 1)
+    page_size = request.query_params.get('page_size', 20)
+
+    # 🔑 Unique cache key
+    cache_key_data = f"role_submodule_privileges_{search_query}_{role_id}_{module_id}_{submodule_param}_{page_number}_{page_size}"
+    cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
+    cache_version = cache.get('role_submodule_privileges_cache_version', 1)
+    versioned_cache_key = f"role_submodule_privileges_{cache_version}_{cache_key}"
+
+    cached_data = cache.get(versioned_cache_key)
+    if cached_data:
+        return Response({
+            "status": "ok",
+            "message": "Role-SubModule privileges retrieved successfully (cached)",
+            "data": cached_data
+        }, status=200)
+
+    # Base queryset
+    queryset = RoleSubModulePrivilege.objects.select_related(
+        "role", "submodule", "submodule__module"
+    ).only(
+        "id", "role", "submodule", "submodule__module",
+        "can_view", "can_add", "can_edit", "can_delete",
+        "created_at"
+    )
+
+    # Apply filters
+    if role_id and role_id.isdigit():
+        queryset = queryset.filter(role_id=int(role_id))
+
+    if module_id and module_id.isdigit():
+        queryset = queryset.filter(submodule__module_id=int(module_id))
+
+    # ✅ Submodule filter (supports multiple comma-separated IDs)
+    if submodule_param:
+        try:
+            submodule_ids = [int(sid.strip()) for sid in submodule_param.split(",") if sid.strip().isdigit()]
+            if submodule_ids:
+                queryset = queryset.filter(submodule_id__in=submodule_ids)
+        except ValueError:
+            pass  # ignore invalid input
+
+    # Search filter
+    if search_query:
+        queryset = queryset.filter(
+            Q(role__name__icontains=search_query) |
+            Q(submodule__name__icontains=search_query) |
+            Q(submodule__module__name__icontains=search_query)
+        )
+
+    # Pagination
+    paginator = OptimizedLoopingAdPagination()
+    page = paginator.paginate_queryset(queryset, request)
+    serializer = RoleSubModulePrivilegeFormattedSerializer(page, many=True)
+
+    response_data = paginator.get_paginated_response(serializer.data).data
+
+    cache_data = {
+        "pagination": {
+            "count": response_data["count"],
+            "total_pages": response_data["total_pages"],
+            "current_page": response_data["current_page"],
+            "page_size": response_data["page_size"],
+            "next": response_data["next"],
+            "previous": response_data["previous"]
+        },
+        "results": response_data["results"]
+    }
+
+    cache.set(versioned_cache_key, cache_data, timeout=180)
+
+    return Response({
+        "status": "ok",
+        "message": "Role-SubModule privileges retrieved successfully",
+        "data": cache_data
+    }, status=200)
+
+
+
+@api_view(["GET"])
+def combined_submodule_data(request):
+    """
+    Returns SubModules, Function Definitions, and RoleSubModule Privileges together.
+    You can also filter by submodule_id (optional).
+    """
+    submodule_id = request.query_params.get("submodule_id")
+    role_id = request.query_params.get("role_id")
+
+    # 🔹 Base querysets
+    submodules = SubModule.objects.all()
+    functions = FunctionDefinition.objects.all()
+    privileges = RoleSubModulePrivilege.objects.select_related("role", "submodule", "submodule__module")
+
+    # 🔍 Apply filters
+    if submodule_id:
+        submodules = submodules.filter(id=submodule_id)
+        functions = functions.filter(submodule_id=submodule_id)
+        privileges = privileges.filter(submodule_id=submodule_id)
+
+    if role_id:
+        privileges = privileges.filter(role_id=role_id)
+
+    # 🔹 Serialize data
+    submodules_data = SubModuleListSerializer1(submodules, many=True).data
+    functions_data = FunctionDefinitionSerializer(functions, many=True).data
+    privileges_data = RoleSubModulePrivilegeSerializer(privileges, many=True).data
+
+    # 🔹 Response
+    return Response({
+        "status": "ok",
+        "message": "Submodule-related data retrieved successfully",
+        "data": {
+             "role_privileges": privileges_data,
+            "submodules": submodules_data,
+            "function_definitions": functions_data,
+           
+        }
+    }, status=status.HTTP_200_OK)

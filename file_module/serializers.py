@@ -15,7 +15,8 @@ class UnitListSerializer(serializers.ModelSerializer):
             'abbreviation',
             'order_level',
             'is_active',
-            'created_at',
+            'created_at'
+           
         ]
         read_only_fields = ['id', 'is_active', 'created_at']
 
@@ -27,7 +28,7 @@ class UnitUpsertSerializer(serializers.ModelSerializer):
             'description',
             'abbreviation',
             'order_level',
-            'is_active',
+            'is_active'
         ]
 
 class TaxListSerializer(serializers.ModelSerializer):

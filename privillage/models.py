@@ -64,3 +64,6 @@ class RoleFunctionalityPrivilege(models.Model):
 
     def __str__(self):
         return ( f"{self.role.name} → " f"{self.functionality.submodule.module.name} → " f"{self.functionality.submodule.name} → "f"{self.functionality.name} Privileges" )
+    
+
+

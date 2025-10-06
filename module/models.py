@@ -20,11 +20,27 @@ class Module(models.Model):
         return self.name
     
 class SubModule(models.Model):
-    module = models.ForeignKey( Module, on_delete=models.CASCADE,related_name='submodules')
+    CONTENT_TYPE_CHOICES = [
+        ('FORM', 'Form'),
+        ('FUNCTIONALITY', 'Functionality'),
+        ('REPORT', 'Report'),
+        ('DASHBOARD', 'Dashboard'),
+    ]
+
+    content_type = models.CharField(max_length=20, choices=CONTENT_TYPE_CHOICES, default='FORM')
+    module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='submodules')
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    # 🔹 Extra fields
+    function_name = models.CharField(max_length=150, blank=True, null=True)
+    create_url = models.CharField(max_length=255, blank=True, null=True)
+    edit_url = models.CharField(max_length=255, blank=True, null=True)
+    delete_url = models.CharField(max_length=255, blank=True, null=True)
+    list_url = models.CharField(max_length=255, blank=True, null=True)
+    detail_url = models.CharField(max_length=255, blank=True, null=True)
 
     class Meta:
         indexes = [
@@ -36,6 +52,7 @@ class SubModule(models.Model):
 
     def __str__(self):
         return f"{self.module.name} → {self.name}"
+
 
 class Functionality(models.Model):
     submodule = models.ForeignKey('SubModule',on_delete=models.CASCADE, related_name='functionalities')
@@ -54,3 +71,45 @@ class Functionality(models.Model):
 
     def __str__(self):
         return f"{self.submodule.module.name} → {self.submodule.name} → {self.name}"
+    
+
+class FunctionDefinition(models.Model):
+    INPUT_TYPE_CHOICES = [
+        ('text', 'Text'),
+        ('number', 'Number'),
+        ('email', 'Email'),
+        ('password', 'Password'),
+        ('date', 'Date'),
+        ('datetime', 'DateTime'),
+        ('time', 'Time'),
+        ('textarea', 'Text Area'),
+        ('select', 'Select Dropdown'),
+        ('checkbox', 'Checkbox'),
+        ('radio', 'Radio Button'),
+        ('file', 'File Upload'),
+        ('image', 'Image Upload'),
+        ('url', 'URL'),
+        ('tel', 'Telephone'),
+        ('color', 'Color Picker'),
+        ('range', 'Range Slider'),
+        ('hidden', 'Hidden'),
+    ]
+
+    submodule = models.ForeignKey(
+        "SubModule",
+        on_delete=models.CASCADE,
+        related_name="function_definitions"
+    )
+    label = models.CharField(max_length=150)  # Display label for the form field
+    input_name = models.CharField(max_length=150)  # Input field name (like HTML "name")
+    input_type = models.CharField(max_length=20, choices=INPUT_TYPE_CHOICES, default="text")
+    is_required = models.BooleanField(default=False)
+    placeholder = models.CharField(max_length=255, blank=True, null=True)
+    class Meta:
+        indexes = [
+            models.Index(fields=["submodule", "input_name"]),
+        ]
+        ordering = ["submodule", "id"]
+
+    def __str__(self):
+        return f"{self.submodule.name} → {self.label} ({self.input_type})"

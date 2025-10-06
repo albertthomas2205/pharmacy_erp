@@ -1,6 +1,8 @@
 from django.db import models
+from module.models import SubModule
 
 class Unit(models.Model):
+   
     code = models.CharField(max_length=50, unique=True)
     description = models.CharField(max_length=200)
     abbreviation = models.CharField(max_length=20, blank=True, null=True)

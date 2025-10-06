@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Module,SubModule,Functionality
+from .models import Module,SubModule,Functionality,FunctionDefinition
 
 class ModuleListSerializer(serializers.ModelSerializer):
     """Lightweight serializer for list operations"""
@@ -31,7 +31,7 @@ class SubModuleDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SubModule
-        fields = '__all__'
+        fields = ['id', 'name', 'description', 'is_active', 'created_at', 'module']
 
 class FunctionalityListSerializer(serializers.ModelSerializer):
     """Lightweight serializer for list operations"""
@@ -50,3 +50,46 @@ class FunctionalityDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Functionality
         fields = '__all__'
+
+
+
+class SubModuleListSerializer1(serializers.ModelSerializer):
+    api_routes = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SubModule
+        fields = [
+            "id",
+            "name",
+            "description",
+            "content_type",
+            "function_name",
+            "api_routes",
+            "is_active",
+            "created_at"
+        ]
+
+    def get_api_routes(self, obj):
+        return {
+            "get_all": obj.list_url,
+            "get_by_id": obj.detail_url,
+            "create": obj.create_url,
+            "update": obj.edit_url,
+            "delete": obj.delete_url,
+        }
+    
+class FunctionDefinitionSerializer(serializers.ModelSerializer):
+    submodule_name = serializers.CharField(source="submodule.name", read_only=True)
+
+    class Meta:
+        model = FunctionDefinition
+        fields = [
+            "id",
+            "submodule",       # FK ID
+            "submodule_name",  # Readable name
+            "label",
+            "input_name",
+            "input_type",
+            "is_required",
+            "placeholder"
+        ]
