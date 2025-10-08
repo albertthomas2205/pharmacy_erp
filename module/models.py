@@ -105,6 +105,8 @@ class FunctionDefinition(models.Model):
     input_type = models.CharField(max_length=20, choices=INPUT_TYPE_CHOICES, default="text")
     is_required = models.BooleanField(default=False)
     placeholder = models.CharField(max_length=255, blank=True, null=True)
+    options_api=models.CharField(max_length=500,null=True,blank=True)
+    values=models.CharField(max_length=500,null=True,blank=True)
     class Meta:
         indexes = [
             models.Index(fields=["submodule", "input_name"]),

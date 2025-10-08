@@ -9,7 +9,7 @@ class State(models.Model):
     gst_code = models.CharField(max_length=100, blank=True, null=True)
     state_type = models.CharField(max_length=100, blank=True, null=True)  
     country = models.ForeignKey(Country,on_delete=models.CASCADE,related_name='states')
-    is_updated = models.BooleanField(default=False)
+    is_updated = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -31,7 +31,7 @@ class City(models.Model):
     city_name = models.CharField(max_length=200)
     abbreviation = models.CharField(max_length=100, blank=True, null=True)
     state = models.ForeignKey(State, on_delete=models.CASCADE, related_name='cities')
-    is_updated = models.BooleanField(default=False)
+    is_updated = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -57,7 +57,7 @@ class Area(models.Model):
     state = models.ForeignKey(State, on_delete=models.CASCADE, related_name='areas')
     last_bill_ack_no = models.PositiveIntegerField(default=0)
     last_bill_ack_page_no = models.PositiveIntegerField(default=0)
-    is_updated = models.BooleanField(default=False)
+    is_updated = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

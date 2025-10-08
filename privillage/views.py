@@ -406,6 +406,8 @@ def list_role_functionality_privileges(request):
 
 
 
+
+
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
 def get_role_privileges(request, role_id):
@@ -431,25 +433,45 @@ def get_role_privileges(request, role_id):
             "data": cached_data
         })
 
-    # ✅ Querysets
-    module_qs = RoleModulePrivilege.objects.filter(role_id=role_id).select_related("module")
-    submodule_qs = RoleSubModulePrivilege.objects.filter(role_id=role_id).select_related("submodule__module")
-    functionality_qs = RoleFunctionalityPrivilege.objects.filter(role_id=role_id).select_related("functionality__submodule__module")
+    # ✅ Querysets with explicit ordering (first added → last added)
+    module_qs = (
+        RoleModulePrivilege.objects.filter(role_id=role_id)
+        .select_related("module")
+        .order_by("created_at")   # or "id" if no created_at field
+    )
+
+    submodule_qs = (
+        RoleSubModulePrivilege.objects.filter(role_id=role_id)
+        .select_related("submodule__module")
+        .order_by("created_at")
+    )
+
+    functionality_qs = (
+        RoleFunctionalityPrivilege.objects.filter(role_id=role_id)
+        .select_related("functionality__submodule__module")
+        .order_by("created_at")
+    )
 
     # 📄 Paginate module privileges
     module_paginator = OptimizedLoopingAdPagination()
     module_page = module_paginator.paginate_queryset(module_qs, request)
-    module_data = module_paginator.get_paginated_response(RoleModulePrivilegeListSerializer(module_page, many=True).data).data
+    module_data = module_paginator.get_paginated_response(
+        RoleModulePrivilegeListSerializer(module_page, many=True).data
+    ).data
 
     # 📄 Paginate submodule privileges
     submodule_paginator = OptimizedLoopingAdPagination()
     submodule_page = submodule_paginator.paginate_queryset(submodule_qs, request)
-    submodule_data = submodule_paginator.get_paginated_response(RoleSubModulePrivilegeListSerializer(submodule_page, many=True).data).data
+    submodule_data = submodule_paginator.get_paginated_response(
+        RoleSubModulePrivilegeListSerializer(submodule_page, many=True).data
+    ).data
 
     # 📄 Paginate functionality privileges
     functionality_paginator = OptimizedLoopingAdPagination()
     functionality_page = functionality_paginator.paginate_queryset(functionality_qs, request)
-    functionality_data = functionality_paginator.get_paginated_response(RoleFunctionalityPrivilegeListSerializer(functionality_page, many=True).data).data
+    functionality_data = functionality_paginator.get_paginated_response(
+        RoleFunctionalityPrivilegeListSerializer(functionality_page, many=True).data
+    ).data
 
     cache_data = {
         "modules": module_data,
@@ -464,9 +486,6 @@ def get_role_privileges(request, role_id):
         "message": "Privileges retrieved successfully",
         "data": cache_data
     })
-
-
-
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])

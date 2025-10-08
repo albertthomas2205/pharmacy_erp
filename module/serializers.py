@@ -91,5 +91,7 @@ class FunctionDefinitionSerializer(serializers.ModelSerializer):
             "input_name",
             "input_type",
             "is_required",
-            "placeholder"
+            "placeholder",
+            'options_api',
+            'values'
         ]

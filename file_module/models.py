@@ -35,16 +35,16 @@ class Tax(models.Model):
     tax_code = models.CharField(max_length=50, unique=True)
     description = models.CharField(max_length=255)
     
-    central_tax = models.DecimalField(max_digits=8, decimal_places=2, default=0)
-    local_tax = models.DecimalField(max_digits=8, decimal_places=2, default=0)
-    surcharge = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    central_tax = models.DecimalField(max_digits=100, decimal_places=2, default=0)
+    local_tax = models.DecimalField(max_digits=100, decimal_places=2, default=0)
+    surcharge = models.DecimalField(max_digits=100, decimal_places=2, default=0)
     tax_on_mrp = models.BooleanField(default=False)
-    effective_tax_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    effective_tax_percentage = models.DecimalField(max_digits=100, decimal_places=2, default=0)
 
     inactive = models.BooleanField(default=False)
     is_mrp_inclusive = models.BooleanField(default=False)
     commodity_code = models.CharField(max_length=50, blank=True, null=True)
-    cess_tax = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    cess_tax = models.DecimalField(max_digits=100, decimal_places=2, default=0)
     show_tax_value_at_display = models.BooleanField(default=False)
 
     applicable_for = models.CharField(max_length=100, blank=True, null=True)
@@ -52,10 +52,10 @@ class Tax(models.Model):
     servtax_cess_based_on = models.CharField(max_length=100, blank=True, null=True)
     tax_computation = models.CharField(max_length=100, blank=True, null=True)
 
-    service_tax = models.DecimalField(max_digits=8, decimal_places=2, default=0)
-    st_cess = models.DecimalField(max_digits=8, decimal_places=2, default=0)
-    st_educess = models.DecimalField(max_digits=8, decimal_places=2, default=0)
-    old_tax = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    service_tax = models.DecimalField(max_digits=100, decimal_places=2, default=0)
+    st_cess = models.DecimalField(max_digits=100, decimal_places=2, default=0)
+    st_educess = models.DecimalField(max_digits=100, decimal_places=2, default=0)
+    old_tax = models.DecimalField(max_digits=100, decimal_places=2, default=0)
     
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -158,9 +158,9 @@ class Packing(models.Model):
 
 class MasterReason(models.Model):
     reason_code = models.CharField(max_length=50, unique=True)
-    reason_name = models.CharField(max_length=200)
+    reason_name = models.CharField(max_length=300)
     lock_batch = models.BooleanField(default=False)
-    transaction_type = models.CharField(max_length=50)
+    transaction_type = models.CharField(max_length=300,null=True,blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -189,13 +189,13 @@ class MarginMatrix(models.Model):
     ]
 
     code = models.CharField(max_length=50, unique=True)
-    description = models.CharField(max_length=200)
-    from_margin = models.DecimalField(max_digits=10, decimal_places=2)
-    to_margin = models.DecimalField(max_digits=10, decimal_places=2)
+    description = models.CharField(max_length=200,null=True,blank=True)
+    from_margin = models.DecimalField(max_digits=200, decimal_places=2,null=True,blank=True)
+    to_margin = models.DecimalField(max_digits=200, decimal_places=2,null=True,blank=True)
     mark_mode = models.CharField(max_length=50, choices=MARK_MODE_CHOICES)
     rate_mode = models.CharField(max_length=50, choices=RATE_MODE_CHOICES)
-    matrix = models.CharField(max_length=100, blank=True, null=True)
-    department = models.CharField(max_length=100, blank=True, null=True)
+    matrix = models.CharField(max_length=200, blank=True, null=True)
+    department = models.CharField(max_length=200, blank=True, null=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -233,7 +233,7 @@ class RackMaster(models.Model):
     
 class Location(models.Model):
     location_id = models.CharField(max_length=50, unique=True)
-    description = models.CharField(max_length=200)
+    description = models.CharField(max_length=200,null=True,blank=True)
     abbreviation = models.CharField(max_length=50, blank=True, null=True)
     
     billing = models.BooleanField(default=False)
@@ -243,12 +243,12 @@ class Location(models.Model):
     transfer_out = models.BooleanField(default=False)
     transfer_in = models.BooleanField(default=False)
     
-    last_receipt_no = models.CharField(max_length=50, blank=True, null=True)
+    last_receipt_no = models.CharField(max_length=100, blank=True, null=True)
     inhouse_expiry = models.BooleanField(default=False)
-    last_issue_no = models.CharField(max_length=50, blank=True, null=True)
+    last_issue_no = models.CharField(max_length=100, blank=True, null=True)
     consider_least_uom = models.BooleanField(default=False)
     
-    rate_type = models.CharField(max_length=50, blank=True, null=True)
+    rate_type = models.CharField(max_length=100, blank=True, null=True)
     stock_adjustment = models.BooleanField(default=False)
     
     is_active = models.BooleanField(default=True)
@@ -287,8 +287,8 @@ class IndentProductGroup(models.Model):
         return f"{self.indent_product_code} → {self.indent_product_name}"
     
 class HSN(models.Model):
-    code = models.CharField(max_length=50, unique=True)
-    short_description = models.CharField(max_length=100)
+    code = models.CharField(max_length=100, unique=True)
+    short_description = models.CharField(max_length=400,null=True,blank=True)
     description = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -307,8 +307,8 @@ class HSN(models.Model):
         return f"{self.code} → {self.short_description}"
 
 class StoreCluster(models.Model):
-    code = models.CharField(max_length=50, unique=True)
-    name = models.CharField(max_length=200)
+    code = models.CharField(max_length=100, unique=True)
+    name = models.CharField(max_length=300,null=True,blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -327,14 +327,14 @@ class StoreCluster(models.Model):
     
 class ExciseDuty(models.Model):
     excise_duty_code = models.CharField(max_length=50, unique=True)
-    description = models.CharField(max_length=200)
-    abbreviation = models.CharField(max_length=50, blank=True, null=True)
-    abatement = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    description = models.CharField(max_length=300,null=True,blank=True)
+    abbreviation = models.CharField(max_length=100, blank=True, null=True)
+    abatement = models.DecimalField(max_digits=100, decimal_places=2, default=0)
     applicable_for = models.CharField(max_length=100, blank=True, null=True)
     abatement_on = models.CharField(max_length=100, blank=True, null=True)
-    cen_vat = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    edu_cess = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    shedu_cess = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    cen_vat = models.DecimalField(max_digits=100, decimal_places=2, default=0)
+    edu_cess = models.DecimalField(max_digits=100, decimal_places=2, default=0)
+    shedu_cess = models.DecimalField(max_digits=100, decimal_places=2, default=0)
     remarks = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -354,9 +354,9 @@ class ExciseDuty(models.Model):
 
 class Dosage(models.Model):
     dosage_code = models.CharField(max_length=50, unique=True)
-    description = models.CharField(max_length=200)
-    abbreviation = models.CharField(max_length=50, blank=True, null=True)
-    color = models.CharField(max_length=50, blank=True, null=True)
+    description = models.CharField(max_length=200,null=True,blank=True)
+    abbreviation = models.CharField(max_length=300, blank=True, null=True)
+    color = models.CharField(max_length=200, blank=True, null=True)
     dosage_details = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
