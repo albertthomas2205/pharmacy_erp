@@ -106,6 +106,8 @@ class FunctionDefinition(models.Model):
     is_required = models.BooleanField(default=False)
     placeholder = models.CharField(max_length=255, blank=True, null=True)
     options_api=models.CharField(max_length=500,null=True,blank=True)
+    detail_api=models.CharField(max_length=500,null=True,blank=True)
+    mapping=models.CharField(max_length=600,null=True,blank=True)
     values=models.CharField(max_length=500,null=True,blank=True)
     class Meta:
         indexes = [

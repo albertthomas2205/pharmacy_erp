@@ -57,15 +57,20 @@ def create_state(request):
 def list_states(request):
     """
     Optimized state listing with filtering, search, pagination, and caching.
-    Only returns active states (is_updated=True).
+    Supports filters:
+    - Active states only (is_updated=True)
+    - By `id`
+    - By `country`
+    - By `search`
     """
     search_query = request.query_params.get('search', '').strip()
     country_id = request.query_params.get('country')  # optional filter by country
+    state_id = request.query_params.get('id')        # optional filter by state id
     page_number = request.query_params.get('page', 1)
     page_size = request.query_params.get('page_size', 20)
 
     # Create unique cache key
-    cache_key_data = f"states_active_{search_query}_{country_id}_{page_number}_{page_size}"
+    cache_key_data = f"states_active_{search_query}_{country_id}_{state_id}_{page_number}_{page_size}"
     cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
     cache_version = cache.get('states_cache_version', 1)
     versioned_cache_key = f"states_{cache_version}_{cache_key}"
@@ -85,9 +90,13 @@ def list_states(request):
         'state_type', 'is_updated', 'created_at', 'country__country_name'
     ).order_by('created_at')
 
+    # Optional filter by state_id
+    if state_id and state_id.isdigit():
+        queryset = queryset.filter(id=int(state_id))
+
     # Optional filter by country_id
-    if country_id:
-        queryset = queryset.filter(country_id=country_id)
+    if country_id and country_id.isdigit():
+        queryset = queryset.filter(country_id=int(country_id))
 
     # Search filter
     if search_query:
@@ -278,15 +287,20 @@ def create_city(request):
 def list_cities(request):
     """
     Optimized city listing with filtering, search, pagination, and caching.
-    Only returns active cities (is_updated=True).
+    Supports filters:
+    - Active cities only (is_updated=True)
+    - By `id`
+    - By `state`
+    - By `search`
     """
     search_query = request.query_params.get('search', '').strip()
     state_id = request.query_params.get('state')   # optional filter by state
+    city_id = request.query_params.get('id')       # optional filter by city id
     page_number = request.query_params.get('page', 1)
     page_size = request.query_params.get('page_size', 20)
 
     # Create unique cache key
-    cache_key_data = f"cities_active_{search_query}_{state_id}_{page_number}_{page_size}"
+    cache_key_data = f"cities_active_{search_query}_{state_id}_{city_id}_{page_number}_{page_size}"
     cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
     cache_version = cache.get('cities_cache_version', 1)
     versioned_cache_key = f"cities_{cache_version}_{cache_key}"
@@ -307,9 +321,13 @@ def list_cities(request):
         'is_updated', 'created_at'
     ).order_by('created_at')
 
+    # Optional filter by city_id
+    if city_id and city_id.isdigit():
+        queryset = queryset.filter(id=int(city_id))
+
     # Optional filter by state_id
-    if state_id:
-        queryset = queryset.filter(state_id=state_id)
+    if state_id and state_id.isdigit():
+        queryset = queryset.filter(state_id=int(state_id))
 
     # Search filter
     if search_query:
@@ -501,16 +519,22 @@ def create_area(request):
 def list_areas(request):
     """
     Optimized area listing with filtering, search, pagination, and caching.
-    Only returns active areas (is_updated=True).
+    Supports filters:
+    - Active areas only (is_updated=True)
+    - By `id`
+    - By `city`
+    - By `state`
+    - By `search`
     """
     search_query = request.query_params.get('search', '').strip()
     city_id = request.query_params.get('city')     # optional filter by city
     state_id = request.query_params.get('state')   # optional filter by state
+    area_id = request.query_params.get('id')       # optional filter by area id
     page_number = request.query_params.get('page', 1)
     page_size = request.query_params.get('page_size', 20)
 
     # Create unique cache key
-    cache_key_data = f"areas_active_{search_query}_{city_id}_{state_id}_{page_number}_{page_size}"
+    cache_key_data = f"areas_active_{search_query}_{city_id}_{state_id}_{area_id}_{page_number}_{page_size}"
     cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
     cache_version = cache.get('areas_cache_version', 1)
     versioned_cache_key = f"areas_{cache_version}_{cache_key}"
@@ -536,13 +560,17 @@ def list_areas(request):
         'is_updated', 'created_at'
     ).order_by('created_at')
 
+    # Optional filter by area_id
+    if area_id and area_id.isdigit():
+        queryset = queryset.filter(id=int(area_id))
+
     # Optional filter by city_id
-    if city_id:
-        queryset = queryset.filter(city_id=city_id)
+    if city_id and city_id.isdigit():
+        queryset = queryset.filter(city_id=int(city_id))
 
     # Optional filter by state_id
-    if state_id:
-        queryset = queryset.filter(state_id=state_id)
+    if state_id and state_id.isdigit():
+        queryset = queryset.filter(state_id=int(state_id))
 
     # Search filter
     if search_query:
@@ -555,7 +583,11 @@ def list_areas(request):
             Q(state__country__country_name__icontains=search_query)
         )
         if search_query.isdigit():
-            query_filter |= Q(id=int(search_query)) | Q(city_id=int(search_query)) | Q(state_id=int(search_query))
+            query_filter |= (
+                Q(id=int(search_query)) |
+                Q(city_id=int(search_query)) |
+                Q(state_id=int(search_query))
+            )
 
         queryset = queryset.filter(query_filter)
 
@@ -585,7 +617,6 @@ def list_areas(request):
         "message": "Areas retrieved successfully",
         "data": cache_data
     }, status=200)
-
 
 @api_view(['PUT', 'PATCH'])
 @throttle_classes([UpdateRateThrottle])

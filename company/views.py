@@ -6,8 +6,8 @@ from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 import hashlib
 from django.db.models import Q
 from accounts.pagination import OptimizedLoopingAdPagination
-from .serializers import CompanyDetailSerializer,CompanyListSerializer,TransportDetailSerializer,TransportListSerializer
-from .models import Company,Transport
+from .serializers import CompanyDetailSerializer,CompanyListSerializer,TransportDetailSerializer,TransportListSerializer,ManufacturerDetailSerializer,ManufacturerListSerializer
+from .models import Company,Transport,Manufacturer
 
 
 
@@ -487,4 +487,144 @@ def transport_detail(request, pk):
         "status": "ok",
         "message": "Transport details retrieved successfully",
         "data": serializer.data
+    }, status=200)
+
+
+@api_view(['POST'])
+@throttle_classes([BurstRateThrottle])
+def create_manufacturer(request):
+    """
+    Create a new Manufacturer with optimized cache invalidation
+    """
+    serializer = ManufacturerDetailSerializer(data=request.data)
+    if serializer.is_valid():
+        manufacturer = serializer.save()
+
+        # Efficient cache invalidation
+        cache.delete('manufacturers_metadata')           # Clear metadata cache
+        cache.delete_pattern('manufacturers_list_*')     # If using Redis with delete_pattern
+
+        # Increment cache version for all manufacturer lists
+        current_version = cache.get('manufacturers_cache_version', 1)
+        cache.set('manufacturers_cache_version', current_version + 1, timeout=None)
+
+        return Response({
+            "status": "ok",
+            "message": "Manufacturer created successfully",
+            "data": serializer.data
+        }, status=201)
+
+    return Response({
+        "status": "error",
+        "message": "Manufacturer creation failed",
+        "errors": serializer.errors
+    }, status=400)
+
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def list_manufacturers(request):
+    """
+    Optimized manufacturer listing with filtering, search, pagination, and caching.
+    Supports filters:
+    - Active manufacturers only (is_updated=True)
+    - By `id`
+    - By `city`
+    - By `state`
+    - By `search`
+    """
+    search_query = request.query_params.get('search', '').strip()
+    city_id = request.query_params.get('city')     # optional filter by city
+    state_id = request.query_params.get('state')   # optional filter by state
+    manufacturer_id = request.query_params.get('id')  # optional filter by manufacturer id
+    page_number = request.query_params.get('page', 1)
+    page_size = request.query_params.get('page_size', 20)
+
+    # Create unique cache key
+    cache_key_data = f"manufacturers_active_{search_query}_{city_id}_{state_id}_{manufacturer_id}_{page_number}_{page_size}"
+    cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
+    cache_version = cache.get('manufacturers_cache_version', 1)
+    versioned_cache_key = f"manufacturers_{cache_version}_{cache_key}"
+
+    # Return cached data if exists
+    cached_data = cache.get(versioned_cache_key)
+    if cached_data:
+        return Response({
+            "status": "ok",
+            "message": "Manufacturers retrieved successfully (cached)",
+            "data": cached_data
+        }, status=200)
+
+    # Base queryset: only active manufacturers
+    queryset = Manufacturer.objects.filter(is_updated=True).select_related(
+        'city', 'state'
+    ).only(
+        'id', 'mfr_code', 'mfr_name', 'abbreviation',
+        'address1', 'address2', 'address3',
+        'city', 'city__city_name',
+        'state', 'state__state_name',
+        'pincode', 'contact_person', 'contact_person1',
+        'phone', 'fax', 'email', 'cst_no', 'tin_no',
+        'print_format', 'st', 'is_updated', 'created_at'
+    ).order_by('created_at')
+
+    # Optional filter by manufacturer_id
+    if manufacturer_id and manufacturer_id.isdigit():
+        queryset = queryset.filter(id=int(manufacturer_id))
+
+    # Optional filter by city_id
+    if city_id and city_id.isdigit():
+        queryset = queryset.filter(city_id=int(city_id))
+
+    # Optional filter by state_id
+    if state_id and state_id.isdigit():
+        queryset = queryset.filter(state_id=int(state_id))
+
+    # Search filter
+    if search_query:
+        query_filter = (
+            Q(mfr_code__icontains=search_query) |
+            Q(mfr_name__icontains=search_query) |
+            Q(abbreviation__icontains=search_query) |
+            Q(contact_person__icontains=search_query) |
+            Q(contact_person1__icontains=search_query) |
+            Q(email__icontains=search_query) |
+            Q(city__city_name__icontains=search_query) |
+            Q(state__state_name__icontains=search_query)
+        )
+        if search_query.isdigit():
+            query_filter |= (
+                Q(id=int(search_query)) |
+                Q(city_id=int(search_query)) |
+                Q(state_id=int(search_query))
+            )
+
+        queryset = queryset.filter(query_filter)
+
+    # Pagination
+    paginator = OptimizedLoopingAdPagination()
+    page = paginator.paginate_queryset(queryset, request)
+    serializer = ManufacturerListSerializer(page, many=True)
+
+    response_data = paginator.get_paginated_response(serializer.data).data
+    cache_data = {
+        'pagination': {
+            'count': response_data['count'],
+            'total_pages': response_data['total_pages'],
+            'current_page': response_data['current_page'],
+            'page_size': response_data['page_size'],
+            'next': response_data['next'],
+            'previous': response_data['previous']
+        },
+        'results': response_data['results']
+    }
+
+    # Cache the response
+    cache.set(versioned_cache_key, cache_data, timeout=180)
+
+    return Response({
+        "status": "ok",
+        "message": "Manufacturers retrieved successfully",
+        "data": cache_data
     }, status=200)
