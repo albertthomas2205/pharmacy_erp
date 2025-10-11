@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'file_module',
     'city',
     'company',
+    'employee'
 ]
 
 REST_FRAMEWORK = {

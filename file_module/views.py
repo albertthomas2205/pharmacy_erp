@@ -1594,7 +1594,6 @@ def deactivate_hsn(request, pk):
 
 @api_view(['POST'])
 @throttle_classes([BurstRateThrottle])
-@permission_classes([IsAuthenticated])
 def create_store_cluster(request):
     serializer = StoreClusterUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -1611,7 +1610,6 @@ def create_store_cluster(request):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def list_store_clusters(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -1654,7 +1652,6 @@ def list_store_clusters(request):
 
 @api_view(['PUT', 'PATCH'])
 @throttle_classes([UpdateRateThrottle])
-@permission_classes([IsAuthenticated])
 def update_store_cluster(request, pk):
     try:
         obj = StoreCluster.objects.get(pk=pk)
@@ -1677,7 +1674,6 @@ def update_store_cluster(request, pk):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def store_cluster_detail(request, pk):
     try:
         obj = StoreCluster.objects.get(pk=pk)
@@ -1691,7 +1687,6 @@ def store_cluster_detail(request, pk):
 
 @api_view(['DELETE'])
 @throttle_classes([DeleteRateThrottle])
-@permission_classes([IsAuthenticated])
 def deactivate_store_cluster(request, pk):
     try:
         obj = StoreCluster.objects.get(pk=pk)
@@ -1979,7 +1974,6 @@ def deactivate_dosage(request, pk):
 
 @api_view(['POST'])
 @throttle_classes([BurstRateThrottle])
-@permission_classes([IsAuthenticated])
 def create_designation(request):
     serializer = DesignationUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -1996,7 +1990,6 @@ def create_designation(request):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def list_designations(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -2041,7 +2034,6 @@ def list_designations(request):
 
 @api_view(['PUT', 'PATCH'])
 @throttle_classes([UpdateRateThrottle])
-@permission_classes([IsAuthenticated])
 def update_designation(request, pk):
     try:
         obj = Designation.objects.get(pk=pk)
@@ -2064,7 +2056,6 @@ def update_designation(request, pk):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def designation_detail(request, pk):
     try:
         obj = Designation.objects.get(pk=pk)
@@ -2078,7 +2069,6 @@ def designation_detail(request, pk):
 
 @api_view(['DELETE'])
 @throttle_classes([DeleteRateThrottle])
-@permission_classes([IsAuthenticated])
 def deactivate_designation(request, pk):
     try:
         obj = Designation.objects.get(pk=pk)

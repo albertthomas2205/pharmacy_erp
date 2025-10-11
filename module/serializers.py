@@ -93,5 +93,7 @@ class FunctionDefinitionSerializer(serializers.ModelSerializer):
             "is_required",
             "placeholder",
             'options_api',
-            'values'
+            'values',
+            'detail_api',
+            'mapping'
         ]

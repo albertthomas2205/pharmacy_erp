@@ -465,6 +465,29 @@ def deactivate_transport(request, pk):
         }
     }, status=200)
 
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def transport_detail(request, pk):
+    """
+    Retrieve the details of a single transport by ID
+    Only returns active transports (is_updated=True)
+    """
+    try:
+        transport = Transport.objects.select_related('city').get(pk=pk, is_updated=True)
+    except Transport.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Transport not found or inactive"
+        }, status=404)
+
+    serializer = TransportListSerializer(transport)
+
+    return Response({
+        "status": "ok",
+        "message": "Transport details retrieved successfully",
+        "data": serializer.data
+    }, status=200)
+
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
@@ -627,4 +650,118 @@ def list_manufacturers(request):
         "status": "ok",
         "message": "Manufacturers retrieved successfully",
         "data": cache_data
+    }, status=200)
+
+
+@api_view(['PUT', 'PATCH'])
+@throttle_classes([UpdateRateThrottle])
+def update_manufacturer(request, pk):
+    """
+    Update an existing Manufacturer with optimized cache invalidation
+    """
+    try:
+        manufacturer = Manufacturer.objects.get(pk=pk)
+    except Manufacturer.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Manufacturer not found"
+        }, status=404)
+
+    # Use partial update if PATCH
+    partial = request.method == "PATCH"
+    serializer = ManufacturerDetailSerializer(manufacturer, data=request.data, partial=partial)
+
+    if serializer.is_valid():
+        serializer.save()
+
+        # Efficient cache invalidation
+        cache.delete('manufacturers_metadata')
+        cache.delete_pattern('manufacturers_list_*')
+
+        # Increment cache version (preferred for Redis)
+        current_version = cache.get('manufacturers_cache_version', 1)
+        cache.set('manufacturers_cache_version', current_version + 1, timeout=None)
+
+        return Response({
+            "status": "ok",
+            "message": "Manufacturer updated successfully",
+            "data": serializer.data
+        }, status=200)
+
+    return Response({
+        "status": "error",
+        "message": "Manufacturer update failed",
+        "errors": serializer.errors
+    }, status=400)
+
+
+@api_view(['DELETE'])
+@throttle_classes([DeleteRateThrottle])
+def deactivate_manufacturer(request, pk):
+    """
+    Soft delete (deactivate) a Manufacturer by setting is_updated=False
+    Optimized with cache invalidation
+    """
+    try:
+        manufacturer = Manufacturer.objects.get(pk=pk)
+    except Manufacturer.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Manufacturer not found"
+        }, status=404)
+
+    if not manufacturer.is_updated:
+        return Response({
+            "status": "error",
+            "message": "Manufacturer is already deactivated"
+        }, status=400)
+
+    # Soft delete (deactivate)
+    manufacturer.is_updated = False
+    manufacturer.save(update_fields=["is_updated"])
+
+    # Efficient cache invalidation
+    cache.delete('manufacturers_metadata')
+    cache.delete_pattern('manufacturers_list_*')
+
+    # Increment cache version
+    current_version = cache.get('manufacturers_cache_version', 1)
+    cache.set('manufacturers_cache_version', current_version + 1, timeout=None)
+
+    return Response({
+        "status": "ok",
+        "message": "Manufacturer deactivated successfully",
+        "data": {
+            "id": manufacturer.id,
+            "mfr_code": manufacturer.mfr_code,
+            "mfr_name": manufacturer.mfr_name,
+            "is_updated": manufacturer.is_updated,
+            "city": manufacturer.city.id,
+            "state": manufacturer.state.id
+        }
+    }, status=200)
+
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def manufacturer_detail(request, pk):
+    """
+    Retrieve the details of a single manufacturer by ID
+    Only returns active manufacturers (is_updated=True)
+    """
+    try:
+        manufacturer = Manufacturer.objects.select_related('city', 'state').get(pk=pk, is_updated=True)
+    except Manufacturer.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Manufacturer not found or inactive"
+        }, status=404)
+
+    serializer = ManufacturerListSerializer(manufacturer)
+
+    return Response({
+        "status": "ok",
+        "message": "Manufacturer details retrieved successfully",
+        "data": serializer.data
     }, status=200)
