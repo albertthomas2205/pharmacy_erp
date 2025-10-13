@@ -6,8 +6,8 @@ from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 import hashlib
 from django.db.models import Q
 from accounts.pagination import OptimizedLoopingAdPagination
-from .serializers import EmployeeDetailSerializer,EmployeeListSerializer,SalesRepDetailSerializer,SalesRepListSerializer,DoctorDetailSerializer,DoctorListSerializer
-from .models import Employee,SalesRep,Doctor
+from .serializers import EmployeeDetailSerializer,EmployeeListSerializer,SalesRepDetailSerializer,SalesRepListSerializer,DoctorDetailSerializer,DoctorListSerializer,ScheduleTypeDetailSerializer,ScheduleTypeListSerializer
+from .models import Employee,SalesRep,Doctor,ScheduleType
 
 class BurstRateThrottle(UserRateThrottle):
     scope = 'burst'
@@ -637,4 +637,344 @@ def list_doctors(request):
         "status": "ok",
         "message": "Doctors retrieved successfully",
         "data": cache_data
+    }, status=200)
+
+
+@api_view(['PUT', 'PATCH'])
+@throttle_classes([UpdateRateThrottle])
+def update_doctor(request, pk):
+    """
+    Update an existing Doctor with optimized cache invalidation
+    """
+    try:
+        doctor = Doctor.objects.get(pk=pk)
+    except Doctor.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Doctor not found"
+        }, status=404)
+
+    # Use partial update if PATCH
+    partial = request.method == "PATCH"
+    serializer = DoctorDetailSerializer(doctor, data=request.data, partial=partial)
+
+    if serializer.is_valid():
+        serializer.save()
+
+        # Efficient cache invalidation
+        cache.delete('doctors_metadata')
+        cache.delete_pattern('doctors_list_*')
+
+        # Increment cache version
+        current_version = cache.get('doctors_cache_version', 1)
+        cache.set('doctors_cache_version', current_version + 1, timeout=None)
+
+        return Response({
+            "status": "ok",
+            "message": "Doctor updated successfully",
+            "data": serializer.data
+        }, status=200)
+
+    return Response({
+        "status": "error",
+        "message": "Doctor update failed",
+        "errors": serializer.errors
+    }, status=400)
+
+@api_view(['DELETE'])
+@throttle_classes([DeleteRateThrottle])
+def deactivate_doctor(request, pk):
+    """
+    Soft delete (deactivate) a Doctor by setting is_updated=False
+    Optimized with cache invalidation
+    """
+    try:
+        doctor = Doctor.objects.get(pk=pk)
+    except Doctor.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Doctor not found"
+        }, status=404)
+
+    if not doctor.is_updated:
+        return Response({
+            "status": "error",
+            "message": "Doctor is already deactivated"
+        }, status=400)
+
+    # Soft delete (deactivate)
+    doctor.is_updated = False
+    doctor.save(update_fields=["is_updated"])
+
+    # Efficient cache invalidation
+    cache.delete('doctors_metadata')
+    cache.delete_pattern('doctors_list_*')
+
+    # Increment cache version
+    current_version = cache.get('doctors_cache_version', 1)
+    cache.set('doctors_cache_version', current_version + 1, timeout=None)
+
+    return Response({
+        "status": "ok",
+        "message": "Doctor deactivated successfully",
+        "data": {
+            "id": doctor.id,
+            "doctor_code": doctor.doctor_code,
+            "doctor_name": doctor.doctor_name,
+            "is_updated": doctor.is_updated,
+            "city": doctor.city.id
+        }
+    }, status=200)
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def doctor_detail(request, pk):
+    """
+    Retrieve the details of a single Doctor by ID
+    Only returns active doctors (is_updated=True)
+    """
+    try:
+        doctor = Doctor.objects.select_related('city').get(pk=pk, is_updated=True)
+    except Doctor.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Doctor not found or inactive"
+        }, status=404)
+
+    serializer = DoctorListSerializer(doctor)
+
+    return Response({
+        "status": "ok",
+        "message": "Doctor details retrieved successfully",
+        "data": serializer.data
+    }, status=200)
+
+
+@api_view(['POST'])
+@throttle_classes([BurstRateThrottle])
+def create_schedule_type(request):
+    """
+    Create a new ScheduleType with optimized cache invalidation
+    """
+    serializer = ScheduleTypeDetailSerializer(data=request.data)
+    if serializer.is_valid():
+        schedule_type = serializer.save()
+
+        # Efficient cache invalidation
+        cache.delete('schedule_types_metadata')           # Clear metadata cache
+        cache.delete_pattern('schedule_types_list_*')     # If using Redis with delete_pattern
+
+        # Increment cache version for all schedule type lists
+        current_version = cache.get('schedule_types_cache_version', 1)
+        cache.set('schedule_types_cache_version', current_version + 1, timeout=None)
+
+        return Response({
+            "status": "ok",
+            "message": "Schedule type created successfully",
+            "data": serializer.data
+        }, status=201)
+
+    return Response({
+        "status": "error",
+        "message": "Schedule type creation failed",
+        "errors": serializer.errors
+    }, status=400)
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def list_schedule_types(request):
+    """
+    Optimized ScheduleType listing with filtering, search, ID-based filtering,
+    pagination, and caching. Only returns active schedule types (is_updated=True).
+    """
+    search_query = request.query_params.get('search', '').strip()
+    doctor_id = request.query_params.get('doctor')          # optional filter
+    schedule_id = request.query_params.get('id')            # optional ID filter
+    page_number = request.query_params.get('page', 1)
+    page_size = request.query_params.get('page_size', 20)
+
+    # Create unique cache key
+    cache_key_data = f"schedule_types_active_{search_query}_{doctor_id}_{schedule_id}_{page_number}_{page_size}"
+    cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
+    cache_version = cache.get('schedule_types_cache_version', 1)
+    versioned_cache_key = f"schedule_types_{cache_version}_{cache_key}"
+
+    # Return cached data if exists
+    cached_data = cache.get(versioned_cache_key)
+    if cached_data:
+        return Response({
+            "status": "ok",
+            "message": "Schedule types retrieved successfully (cached)",
+            "data": cached_data
+        }, status=200)
+
+    # Base queryset: only active schedule types
+    queryset = ScheduleType.objects.filter(is_updated=True).select_related('doctor').only(
+        'id', 'schedule_code', 'description', 'abbreviation', 'color', 'prescription_alert',
+        'patient_name', 'patient_address', 'patient_mobile_number',
+        'doctor', 'doctor__doctor_name', 'doctor_address', 'doctor_mobile_number',
+        'is_updated', 'created_at'
+    ).order_by('created_at')
+
+    # Optional filters
+    if doctor_id:
+        queryset = queryset.filter(doctor_id=doctor_id)
+    if schedule_id:
+        queryset = queryset.filter(id=schedule_id)
+
+    # Search filter
+    if search_query:
+        query_filter = (
+            Q(schedule_code__icontains=search_query) |
+            Q(description__icontains=search_query) |
+            Q(abbreviation__icontains=search_query) |
+            Q(color__icontains=search_query) |
+            Q(patient_name__icontains=search_query) |
+            Q(patient_address__icontains=search_query) |
+            Q(patient_mobile_number__icontains=search_query) |
+            Q(doctor__doctor_name__icontains=search_query)
+        )
+        # Numeric search for ID / FK
+        if search_query.isdigit():
+            query_filter |= Q(id=int(search_query)) | Q(doctor_id=int(search_query))
+        queryset = queryset.filter(query_filter)
+
+    # Pagination
+    paginator = OptimizedLoopingAdPagination()
+    page = paginator.paginate_queryset(queryset, request)
+    serializer = ScheduleTypeListSerializer(page, many=True)
+
+    response_data = paginator.get_paginated_response(serializer.data).data
+    cache_data = {
+        'pagination': {
+            'count': response_data['count'],
+            'total_pages': response_data['total_pages'],
+            'current_page': response_data['current_page'],
+            'page_size': response_data['page_size'],
+            'next': response_data['next'],
+            'previous': response_data['previous']
+        },
+        'results': response_data['results']
+    }
+
+    # Cache the response
+    cache.set(versioned_cache_key, cache_data, timeout=180)
+
+    return Response({
+        "status": "ok",
+        "message": "Schedule types retrieved successfully",
+        "data": cache_data
+    }, status=200)
+
+
+@api_view(['PUT', 'PATCH'])
+@throttle_classes([UpdateRateThrottle])
+def update_schedule_type(request, pk):
+    """
+    Update an existing ScheduleType with optimized cache invalidation
+    """
+    try:
+        schedule_type = ScheduleType.objects.get(pk=pk)
+    except ScheduleType.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Schedule type not found"
+        }, status=404)
+
+    # Use partial update if PATCH
+    partial = request.method == "PATCH"
+    serializer = ScheduleTypeDetailSerializer(schedule_type, data=request.data, partial=partial)
+
+    if serializer.is_valid():
+        serializer.save()
+
+        # Efficient cache invalidation
+        cache.delete('schedule_types_metadata')
+        cache.delete_pattern('schedule_types_list_*')
+
+        # Increment cache version
+        current_version = cache.get('schedule_types_cache_version', 1)
+        cache.set('schedule_types_cache_version', current_version + 1, timeout=None)
+
+        return Response({
+            "status": "ok",
+            "message": "Schedule type updated successfully",
+            "data": serializer.data
+        }, status=200)
+
+    return Response({
+        "status": "error",
+        "message": "Schedule type update failed",
+        "errors": serializer.errors
+    }, status=400)
+
+@api_view(['DELETE'])
+@throttle_classes([DeleteRateThrottle])
+def deactivate_schedule_type(request, pk):
+    """
+    Soft delete (deactivate) a ScheduleType by setting is_updated=False
+    Optimized with cache invalidation
+    """
+    try:
+        schedule_type = ScheduleType.objects.get(pk=pk)
+    except ScheduleType.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Schedule type not found"
+        }, status=404)
+
+    if not schedule_type.is_updated:
+        return Response({
+            "status": "error",
+            "message": "Schedule type is already deactivated"
+        }, status=400)
+
+    # Soft delete (deactivate)
+    schedule_type.is_updated = False
+    schedule_type.save(update_fields=["is_updated"])
+
+    # Efficient cache invalidation
+    cache.delete('schedule_types_metadata')
+    cache.delete_pattern('schedule_types_list_*')
+
+    # Increment cache version
+    current_version = cache.get('schedule_types_cache_version', 1)
+    cache.set('schedule_types_cache_version', current_version + 1, timeout=None)
+
+    return Response({
+        "status": "ok",
+        "message": "Schedule type deactivated successfully",
+        "data": {
+            "id": schedule_type.id,
+            "schedule_code": schedule_type.schedule_code,
+            "description": schedule_type.description,
+            "is_updated": schedule_type.is_updated,
+            "doctor": schedule_type.doctor.id
+        }
+    }, status=200)
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def schedule_type_detail(request, pk):
+    """
+    Retrieve the details of a single ScheduleType by ID
+    Only returns active schedule types (is_updated=True)
+    """
+    try:
+        schedule_type = ScheduleType.objects.select_related('doctor').get(pk=pk, is_updated=True)
+    except ScheduleType.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Schedule type not found or inactive"
+        }, status=404)
+
+    serializer = ScheduleTypeListSerializer(schedule_type)
+
+    return Response({
+        "status": "ok",
+        "message": "Schedule type details retrieved successfully",
+        "data": serializer.data
     }, status=200)

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Employee,SalesRep,Doctor
+from .models import Employee,SalesRep,Doctor,ScheduleType
 
 
 class EmployeeListSerializer(serializers.ModelSerializer):
@@ -81,4 +81,39 @@ class DoctorDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Doctor
+        fields = '__all__'
+
+
+class ScheduleTypeListSerializer(serializers.ModelSerializer):
+    """Lightweight serializer for list operations"""
+    doctor_name = serializers.CharField(source="doctor.doctor_name", read_only=True)
+    doctor_address = serializers.SerializerMethodField()
+    doctor_mobile_number = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ScheduleType
+        fields = [
+            'id', 'schedule_code', 'description', 'abbreviation', 'color', 'prescription_alert',
+            'patient_name', 'patient_address', 'patient_mobile_number',
+            'doctor', 'doctor_name', 'doctor_address', 'doctor_mobile_number',
+            'is_updated', 'created_at'
+        ]
+        read_only_fields = ['id', 'created_at', 'doctor_name', 'doctor_address', 'doctor_mobile_number']
+
+    def get_doctor_address(self, obj):
+        # Use the override field if set, otherwise get from Doctor model
+        if obj.doctor_address:
+            return obj.doctor_address
+        return " ".join(filter(None, [obj.doctor.caddress1, obj.doctor.caddress2, obj.doctor.caddress3]))
+
+    def get_doctor_mobile_number(self, obj):
+        # Use the override field if set, otherwise get from Doctor model
+        return obj.doctor_mobile_number or obj.doctor.cmobile_number
+
+
+class ScheduleTypeDetailSerializer(serializers.ModelSerializer):
+    """Detailed serializer for create/update operations"""
+
+    class Meta:
+        model = ScheduleType
         fields = '__all__'

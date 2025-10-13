@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import (create_role_module_privilege,list_role_module_privileges,create_role_submodule_privilege,list_role_submodule_privileges,
                     create_role_functionality_privilege,list_role_functionality_privileges,get_role_privileges,list_submodule_form_privileges,
-                    combined_submodule_data)
+                    combined_submodule_data,combined_functionality_data)
 
 
 urlpatterns = [
@@ -19,4 +19,5 @@ urlpatterns = [
 
 
     path("submodules/combined/", combined_submodule_data, name="combined_submodule_data"),
+    path("functionality/combined/", combined_functionality_data, name="combined_submodule_data"),
 ]

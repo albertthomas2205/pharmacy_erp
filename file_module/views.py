@@ -1470,7 +1470,6 @@ def deactivate_indent_product_group(request, pk):
 
 @api_view(['POST'])
 @throttle_classes([BurstRateThrottle])
-@permission_classes([IsAuthenticated])
 def create_hsn(request):
     serializer = HSNUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -1488,7 +1487,6 @@ def create_hsn(request):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def list_hsns(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -1556,7 +1554,6 @@ def update_hsn(request, pk):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def hsn_detail(request, pk):
     try:
         obj = HSN.objects.get(pk=pk)
@@ -1570,7 +1567,6 @@ def hsn_detail(request, pk):
 
 @api_view(['DELETE'])
 @throttle_classes([DeleteRateThrottle])
-@permission_classes([IsAuthenticated])
 def deactivate_hsn(request, pk):
     try:
         obj = HSN.objects.get(pk=pk)
@@ -2208,7 +2204,6 @@ def deactivate_delivery_slab(request, pk):
 
 @api_view(['POST'])
 @throttle_classes([BurstRateThrottle])
-@permission_classes([IsAuthenticated])
 def create_currency(request):
     serializer = CurrencyUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -2225,7 +2220,6 @@ def create_currency(request):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def list_currencies(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -2276,7 +2270,6 @@ def list_currencies(request):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def currency_detail(request, pk):
     try:
         obj = Currency.objects.get(pk=pk)
@@ -2287,7 +2280,6 @@ def currency_detail(request, pk):
 
 @api_view(['PUT'])
 @throttle_classes([UpdateRateThrottle])
-@permission_classes([IsAuthenticated])
 def update_currency(request, pk):
     try:
         obj = Currency.objects.get(pk=pk)
@@ -2306,7 +2298,6 @@ def update_currency(request, pk):
 
 @api_view(['DELETE'])
 @throttle_classes([DeleteRateThrottle])
-@permission_classes([IsAuthenticated])
 def deactivate_currency(request, pk):
     try:
         obj = Currency.objects.get(pk=pk)

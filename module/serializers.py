@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Module,SubModule,Functionality,FunctionDefinition
+from .models import Module,SubModule,Functionality,FunctionDefinition,FunctionalityFunctionDefinition
 
 class ModuleListSerializer(serializers.ModelSerializer):
     """Lightweight serializer for list operations"""
@@ -87,6 +87,26 @@ class FunctionDefinitionSerializer(serializers.ModelSerializer):
             "id",
             "submodule",       # FK ID
             "submodule_name",  # Readable name
+            "label",
+            "input_name",
+            "input_type",
+            "is_required",
+            "placeholder",
+            'options_api',
+            'values',
+            'detail_api',
+            'mapping'
+        ]
+
+class FunctionalityFunctionDefinitionSerializer(serializers.ModelSerializer):
+    functionality_name = serializers.CharField(source="functionality.name", read_only=True)
+
+    class Meta:
+        model = FunctionalityFunctionDefinition
+        fields = [
+            "id",
+            "functionality",       # FK ID
+            "functionality_name",  # Readable name
             "label",
             "input_name",
             "input_type",

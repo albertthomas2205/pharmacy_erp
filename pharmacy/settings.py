@@ -51,7 +51,10 @@ INSTALLED_APPS = [
     'file_module',
     'city',
     'company',
-    'employee'
+    'employee',
+    'statetax',
+    'division',
+    'bank'
 ]
 
 REST_FRAMEWORK = {
@@ -64,9 +67,9 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '100/day',
-        'user': '1000/hour',
+        'user': '10000/hour',
         'burst': '60/minute',
-        'sustained': '1000/hour',
+        'sustained': '50000/day',
         'update': '50/hour',   # 👈 for update API
         'delete': '30/hour',   # 👈 for deactivate API
     },

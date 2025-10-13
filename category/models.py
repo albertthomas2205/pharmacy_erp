@@ -42,3 +42,27 @@ class Class(models.Model):
 
     def __str__(self):
         return f"{self.sub_category_code} → {self.description}"
+
+
+class SubClass(models.Model):
+    sub_class_code = models.CharField(max_length=50, unique=True)
+    description = models.TextField(blank=True, null=True)
+    department = models.ForeignKey(Department, on_delete=models.CASCADE, related_name='subclasses')
+    class_field = models.ForeignKey(Class, on_delete=models.CASCADE, related_name='subclasses')
+    is_updated = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['sub_class_code']),
+            models.Index(fields=['-created_at']),
+            models.Index(fields=['is_updated', '-created_at']),
+            models.Index(fields=['department', '-created_at']),
+            models.Index(fields=['class_field', '-created_at']),
+        ]
+        ordering = ['sub_class_code']
+        verbose_name = "SubClass"
+        verbose_name_plural = "SubClasses"
+
+    def __str__(self):
+        return f"{self.sub_class_code} → {self.description}"

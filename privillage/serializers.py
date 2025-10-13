@@ -53,13 +53,14 @@ class RoleFunctionalityPrivilegeListSerializer(serializers.ModelSerializer):
     """Lightweight serializer for listing functionality privileges"""
     role_name = serializers.CharField(source="role.name", read_only=True)
     module_name = serializers.CharField(source="functionality.submodule.module.name", read_only=True)
+    submodule=serializers.CharField(source="functionality.module.id",read_only=True)
     submodule_name = serializers.CharField(source="functionality.submodule.name", read_only=True)
     functionality_name = serializers.CharField(source="functionality.name", read_only=True)
 
     class Meta:
         model = RoleFunctionalityPrivilege
         fields = [
-            "id", "role", "role_name", "functionality", "functionality_name",
+            "id", "role", "role_name", "functionality", "functionality_name",'submodule',
             "submodule_name", "module_name",
             "can_view", "can_add", "can_edit", "can_delete", "created_at"
         ]

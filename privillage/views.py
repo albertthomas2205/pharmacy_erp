@@ -10,8 +10,8 @@ from .serializers import (RoleModulePrivilegeDetailSerializer,RoleModulePrivileg
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from accounts.pagination import OptimizedLoopingAdPagination
 from django.db.models import Q
-from module.models import SubModule,FunctionDefinition
-from module.serializers import SubModuleListSerializer1,FunctionDefinitionSerializer
+from module.models import SubModule,FunctionDefinition,FunctionalityFunctionDefinition,Functionality
+from module.serializers import SubModuleListSerializer1,FunctionDefinitionSerializer,FunctionalityListSerializer,FunctionalityFunctionDefinitionSerializer
 
 # Rate limiting
 class BurstRateThrottle(UserRateThrottle):
@@ -412,26 +412,11 @@ def list_role_functionality_privileges(request):
 @throttle_classes([SustainedRateThrottle])
 def get_role_privileges(request, role_id):
     """
-    Get all privileges for a role (modules, submodules, functionalities) 
-    with caching and pagination.
+    Get all privileges for a role (modules, submodules, functionalities)
+    with pagination only (no caching).
     """
     page_number = request.query_params.get('page', 1)
     page_size = request.query_params.get('page_size', 20)
-
-    # 🔑 Unique cache key for role + pagination
-    cache_key_data = f"role_privileges_{role_id}_{page_number}_{page_size}"
-    cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
-
-    cache_version = cache.get('role_privileges_cache_version', 1)
-    versioned_cache_key = f"role_privileges_{cache_version}_{cache_key}"
-
-    cached_data = cache.get(versioned_cache_key)
-    if cached_data:
-        return Response({
-            "status": "ok",
-            "message": "Privileges retrieved successfully (cached)",
-            "data": cached_data
-        })
 
     # ✅ Querysets with explicit ordering (first added → last added)
     module_qs = (
@@ -473,18 +458,16 @@ def get_role_privileges(request, role_id):
         RoleFunctionalityPrivilegeListSerializer(functionality_page, many=True).data
     ).data
 
-    cache_data = {
+    data = {
         "modules": module_data,
         "submodules": submodule_data,
         "functionalities": functionality_data
     }
 
-    cache.set(versioned_cache_key, cache_data, timeout=180)
-
     return Response({
         "status": "ok",
         "message": "Privileges retrieved successfully",
-        "data": cache_data
+        "data": data
     })
 
 @api_view(['GET'])
@@ -616,5 +599,48 @@ def combined_submodule_data(request):
             "submodules": submodules_data,
             "function_definitions": functions_data,
            
+        }
+    }, status=status.HTTP_200_OK)
+
+
+
+@api_view(["GET"])
+def combined_functionality_data(request):
+    """
+    Returns Functionalities, Function Definitions, and RoleFunctionality Privileges together.
+    Optional filters: functionality_id, role_id.
+    """
+    functionality_id = request.query_params.get("functionality_id")
+    role_id = request.query_params.get("role_id")
+
+    # 🔹 Base querysets
+    functionalities = Functionality.objects.select_related("submodule", "submodule__module").all()
+    function_definitions = FunctionalityFunctionDefinition.objects.select_related("functionality").all()
+    privileges = RoleFunctionalityPrivilege.objects.select_related(
+        "role", "functionality", "functionality__submodule", "functionality__submodule__module"
+    )
+
+    # 🔍 Apply filters
+    if functionality_id:
+        functionalities = functionalities.filter(id=functionality_id)
+        function_definitions = function_definitions.filter(functionality_id=functionality_id)
+        privileges = privileges.filter(functionality_id=functionality_id)
+
+    if role_id:
+        privileges = privileges.filter(role_id=role_id)
+
+    # 🔹 Serialize data
+    functionality_data = FunctionalityListSerializer(functionalities, many=True).data
+    function_def_data = FunctionalityFunctionDefinitionSerializer(function_definitions, many=True).data
+    privilege_data = RoleFunctionalityPrivilegeListSerializer(privileges, many=True).data
+
+    # 🔹 Response
+    return Response({
+        "status": "ok",
+        "message": "Functionality-related data retrieved successfully",
+        "data": {
+            "role_privileges": privilege_data,
+            "functionalities": functionality_data,
+            "function_definitions": function_def_data,
         }
     }, status=status.HTTP_200_OK)

@@ -28,4 +28,6 @@ urlpatterns = [
     path('city/',include('city.urls')),
     path('company/',include('company.urls')),
     path('employee/',include('employee.urls')),
+    path('state_tax/',include('statetax.urls')),
+    path('division/',include('division.urls')),
 ]

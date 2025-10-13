@@ -117,3 +117,36 @@ class Doctor(models.Model):
 
     def __str__(self):
         return f"{self.doctor_code} → {self.doctor_name}"
+
+
+class ScheduleType(models.Model):
+    schedule_code = models.CharField(max_length=100, unique=True)
+    description = models.CharField(max_length=300,null=True,blank=True)
+    abbreviation = models.CharField(max_length=50, blank=True, null=True)
+    color = models.CharField(max_length=20, blank=True, null=True)  # could store hex code like #FF0000
+    prescription_alert = models.BooleanField(default=False)
+
+    patient_name = models.CharField(max_length=200)
+    patient_address = models.TextField(blank=True, null=True)
+    patient_mobile_number = models.CharField(max_length=50, blank=True, null=True)
+
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, related_name="schedules")
+    doctor_address = models.TextField(blank=True, null=True)  # optional override from Doctor
+    doctor_mobile_number = models.CharField(max_length=50, blank=True, null=True)  # optional override
+
+    is_updated = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['schedule_code']),
+            models.Index(fields=['-created_at']),
+            models.Index(fields=['doctor', '-created_at']),
+            models.Index(fields=['is_updated', '-created_at']),
+        ]
+        ordering = ['description']
+        verbose_name = "Schedule Type"
+        verbose_name_plural = "Schedule Types"
+
+    def __str__(self):
+        return f"{self.schedule_code} → {self.description}"

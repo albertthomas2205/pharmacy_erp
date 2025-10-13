@@ -117,3 +117,51 @@ class FunctionDefinition(models.Model):
 
     def __str__(self):
         return f"{self.submodule.name} → {self.label} ({self.input_type})"
+    
+
+
+class FunctionalityFunctionDefinition(models.Model):
+    INPUT_TYPE_CHOICES = [
+        ('text', 'Text'),
+        ('number', 'Number'),
+        ('email', 'Email'),
+        ('password', 'Password'),
+        ('date', 'Date'),
+        ('datetime', 'DateTime'),
+        ('time', 'Time'),
+        ('textarea', 'Text Area'),
+        ('select', 'Select Dropdown'),
+        ('checkbox', 'Checkbox'),
+        ('radio', 'Radio Button'),
+        ('file', 'File Upload'),
+        ('image', 'Image Upload'),
+        ('url', 'URL'),
+        ('tel', 'Telephone'),
+        ('color', 'Color Picker'),
+        ('range', 'Range Slider'),
+        ('hidden', 'Hidden'),
+    ]
+
+    functionality = models.ForeignKey(
+        "Functionality",
+        on_delete=models.CASCADE,
+        related_name="function_definitions"
+    )
+    label = models.CharField(max_length=150)  # Display label for the form field
+    input_name = models.CharField(max_length=150)  # Input field name (like HTML "name")
+    input_type = models.CharField(max_length=20, choices=INPUT_TYPE_CHOICES, default="text")
+    is_required = models.BooleanField(default=False)
+    placeholder = models.CharField(max_length=255, blank=True, null=True)
+    options_api = models.CharField(max_length=500, null=True, blank=True)
+    detail_api = models.CharField(max_length=500, null=True, blank=True)
+    mapping = models.CharField(max_length=600, null=True, blank=True)
+    values = models.CharField(max_length=500, null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["functionality", "input_name"]),
+        ]
+        ordering = ["functionality", "id"]
+
+    def __str__(self):
+        return f"{self.functionality.submodule.name} → {self.functionality.name} → {self.label} ({self.input_type})"
