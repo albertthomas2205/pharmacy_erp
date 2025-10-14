@@ -15,7 +15,7 @@ class Company(models.Model):
     telephone = models.CharField(max_length=50, blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
     company_url = models.URLField(blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
+    is_updated = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
