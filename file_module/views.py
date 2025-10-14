@@ -81,7 +81,7 @@ def list_units(request):
         cached = cache.get(versioned_key)
         if cached:
             return Response({"status": "ok", "message": "Units fetched successfully (cached)", "data": cached})
-        queryset = Unit.objects.all()
+        queryset = Unit.objects.filter(is_active=True)
         if search_query:
             queryset = queryset.filter(
                 Q(code__icontains=search_query) |
@@ -191,7 +191,7 @@ def list_taxes(request):
     if cached:
         return Response({"status": "ok", "message": "Taxes fetched successfully (cached)", "data": cached})
 
-    queryset = Tax.objects.all()
+    queryset = Tax.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(tax_mode__icontains=search_query) |
@@ -351,7 +351,7 @@ def list_supplier_categories(request):
             "data": cached
         })
 
-    queryset = SupplierCategory.objects.all()
+    queryset = SupplierCategory.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(category_code__icontains=search_query) |
@@ -507,7 +507,7 @@ def list_slab_masters(request):
             "data": cached
         })
 
-    queryset = SlabMaster.objects.all()
+    queryset = SlabMaster.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(slab_mode__icontains=search_query) |
@@ -666,7 +666,7 @@ def list_product_groups(request):
             "data": cached
         })
 
-    queryset = ProductGroup.objects.all()
+    queryset = ProductGroup.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(product_group_code__icontains=search_query) |
@@ -790,7 +790,7 @@ def list_packings(request):
     if cached:
         return Response({"status": "ok", "message": "Packings fetched successfully (cached)", "data": cached})
 
-    queryset = Packing.objects.all()
+    queryset = Packing.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(packing_code__icontains=search_query) |
@@ -901,7 +901,7 @@ def list_master_reasons(request):
     if cached:
         return Response({"status": "ok", "message": "MasterReasons fetched successfully (cached)", "data": cached})
 
-    queryset = MasterReason.objects.all()
+    queryset = MasterReason.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(reason_code__icontains=search_query) |
@@ -1026,7 +1026,7 @@ def list_margin_matrices(request):
     if cached:
         return Response({"status": "ok", "message": "Margin matrices fetched successfully (cached)", "data": cached})
 
-    queryset = MarginMatrix.objects.all()
+    queryset = MarginMatrix.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(code__icontains=search_query) |
@@ -1147,7 +1147,7 @@ def list_rack_masters(request):
     if cached:
         return Response({"status": "ok", "message": "Rack masters fetched successfully (cached)", "data": cached})
 
-    queryset = RackMaster.objects.all()
+    queryset = RackMaster.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(rack_code__icontains=search_query) |
@@ -1257,7 +1257,7 @@ def list_locations(request):
     if cached:
         return Response({"status": "ok", "message": "Locations fetched successfully (cached)", "data": cached})
 
-    queryset = Location.objects.all()
+    queryset = Location.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(location_id__icontains=search_query) |
@@ -1391,7 +1391,7 @@ def list_indent_product_groups(request):
     if cached:
         return Response({"status": "ok", "message": "Indent product groups fetched (cached)", "data": cached})
 
-    queryset = IndentProductGroup.objects.all()
+    queryset = IndentProductGroup.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(indent_product_code__icontains=search_query) |
@@ -1502,7 +1502,7 @@ def list_hsns(request):
     if cached:
         return Response({"status": "ok", "message": "HSNs fetched successfully (cached)", "data": cached})
 
-    queryset = HSN.objects.all()
+    queryset = HSN.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(code__icontains=search_query) |
@@ -1621,7 +1621,7 @@ def list_store_clusters(request):
     if cached:
         return Response({"status": "ok", "message": "Store Clusters fetched successfully (cached)", "data": cached})
 
-    queryset = StoreCluster.objects.all()
+    queryset = StoreCluster.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(code__icontains=search_query) |
@@ -1739,7 +1739,7 @@ def list_excise_duties(request):
     if cached:
         return Response({"status": "ok", "message": "Excise Duties fetched successfully (cached)", "data": cached})
 
-    queryset = ExciseDuty.objects.all()
+    queryset = ExciseDuty.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(excise_duty_code__icontains=search_query) |
@@ -1876,7 +1876,7 @@ def list_dosages(request):
     if cached:
         return Response({"status": "ok", "message": "Dosages fetched successfully (cached)", "data": cached})
 
-    queryset = Dosage.objects.all()
+    queryset = Dosage.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(dosage_code__icontains=search_query) |
@@ -2001,7 +2001,7 @@ def list_designations(request):
     if cached:
         return Response({"status": "ok", "message": "Designations fetched successfully (cached)", "data": cached})
 
-    queryset = Designation.objects.all()
+    queryset = Designation.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(designation_code__icontains=search_query) |
@@ -2121,7 +2121,7 @@ def list_delivery_slabs(request):
     if cached:
         return Response({"status": "ok", "message": "Delivery Slabs fetched (cached)", "data": cached})
 
-    queryset = DeliverySlab.objects.all()
+    queryset = DeliverySlab.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(delivery_slab_code__icontains=search_query) |
@@ -2235,7 +2235,7 @@ def list_currencies(request):
     if cached:
         return Response({"status": "ok", "message": "Currencies fetched (cached)", "data": cached})
 
-    queryset = Currency.objects.all()
+    queryset = Currency.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(currency_code__icontains=search_query) |
@@ -2352,7 +2352,7 @@ def list_brands(request):
     if cached:
         return Response({"status": "ok", "message": "Brands fetched (cached)", "data": cached})
 
-    queryset = Brand.objects.all()
+    queryset = Brand.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(brand_code__icontains=search_query) |
@@ -2464,7 +2464,7 @@ def list_credit_debits(request):
     if cached:
         return Response({"status": "ok", "message": "Credit/Debit masters fetched (cached)", "data": cached})
 
-    queryset = CreditDebitMaster.objects.all()
+    queryset = CreditDebitMaster.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(credit_debit_id__icontains=search_query) |
@@ -2595,7 +2595,7 @@ def list_card_types(request):
     if cached:
         return Response({"status": "ok", "message": "Card types fetched (cached)", "data": cached})
 
-    queryset = CardType.objects.all()
+    queryset = CardType.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(card_type__icontains=search_query) |
@@ -2708,7 +2708,7 @@ def list_coupons(request):
     if cached:
         return Response({"status": "ok", "message": "Coupons fetched (cached)", "data": cached})
 
-    queryset = Coupon.objects.all()
+    queryset = Coupon.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(coupon_type__icontains=search_query) |
@@ -2818,7 +2818,7 @@ def list_delivery_types(request):
     if cached:
         return Response({"status": "ok", "message": "Delivery types fetched (cached)", "data": cached})
 
-    queryset = DeliveryType.objects.all()
+    queryset = DeliveryType.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(delivery_code__icontains=search_query) |
@@ -2936,7 +2936,7 @@ def list_other_payment_modes(request):
     if cached:
         return Response({"status": "ok", "message": "Other payment modes fetched (cached)", "data": cached})
 
-    queryset = OtherPaymentMode.objects.all()
+    queryset = OtherPaymentMode.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(payment_mode_code__icontains=search_query) |
@@ -3052,7 +3052,7 @@ def list_emails(request):
     if cached:
         return Response({"status": "ok", "message": "Emails fetched (cached)", "data": cached})
 
-    queryset = Email.objects.all()
+    queryset = Email.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(first_name__icontains=search_query) |
@@ -3160,7 +3160,7 @@ def list_countries(request):
     if cached:
         return Response({"status": "ok", "message": "Countries fetched (cached)", "data": cached})
 
-    queryset = Country.objects.all()
+    queryset = Country.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(country_code__icontains=search_query) |
@@ -3269,7 +3269,7 @@ def list_customer_categories(request):
     if cached:
         return Response({"status": "ok", "message": "Customer categories fetched (cached)", "data": cached})
 
-    queryset = CustomerCategory.objects.all()
+    queryset = CustomerCategory.objects.filter(is_active=True)
     if search_query:
         queryset = queryset.filter(
             Q(category_code__icontains=search_query) |

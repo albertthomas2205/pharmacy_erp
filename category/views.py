@@ -79,7 +79,7 @@ def list_departments(request):
                 "data": cached
             }, status=status.HTTP_200_OK)
 
-        queryset = Department.objects.all()
+        queryset = Department.objects.filter(is_active=True)
         if search_query:
             queryset = queryset.filter(
                 Q(category_code__icontains=search_query) |
@@ -246,7 +246,7 @@ def list_classes(request):
                 "data": cached
             }, status=status.HTTP_200_OK)
 
-        queryset = Class.objects.all()
+        queryset = Class.objects.filter(is_active=True)
         if search_query:
             queryset = queryset.filter(
                 Q(sub_category_code__icontains=search_query) |

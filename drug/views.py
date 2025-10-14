@@ -79,7 +79,7 @@ def list_drugs(request):
                 "data": cached
             }, status=status.HTTP_200_OK)
 
-        queryset = Drug.objects.all()
+        queryset = Drug.objects.filter(is_active=True)
         if search_query:
             queryset = queryset.filter(
                 Q(drug_code__icontains=search_query) |
@@ -207,7 +207,7 @@ def list_drug_manufacturers(request):
         if cached:
             return Response({"status": "ok", "message": "Manufacturers fetched successfully (cached)", "data": cached})
 
-        queryset = DrugManufacturer.objects.all()
+        queryset = DrugManufacturer.objects.filter(is_active=True)
         if search_query:
             queryset = queryset.filter(
                 Q(drug_mfr_code__icontains=search_query) |
@@ -322,7 +322,7 @@ def list_strengths(request):
         if cached:
             return Response({"status": "ok", "message": "Strengths fetched successfully (cached)", "data": cached})
 
-        queryset = Strength.objects.all()
+        queryset = Strength.objects.filter(is_active=True)
         if search_query:
             queryset = queryset.filter(
                 Q(strength_code__icontains=search_query) |
