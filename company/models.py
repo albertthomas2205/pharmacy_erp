@@ -81,7 +81,7 @@ class Manufacturer(models.Model):
     tin_no = models.CharField(max_length=100, blank=True, null=True)
     print_format = models.CharField(max_length=200, blank=True, null=True)
     st = models.CharField(max_length=100, blank=True, null=True)
-    is_updated = models.BooleanField(default=False)
+    is_updated = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
