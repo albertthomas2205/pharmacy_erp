@@ -1594,9 +1594,9 @@ def create_store_cluster(request):
     serializer = StoreClusterUpsertSerializer(data=request.data)
     if serializer.is_valid():
         obj = serializer.save()
-        cache.delete_pattern("store_cluster_*")
-        version = cache.get("store_cluster_cache_version", 1)
-        cache.set("store_cluster_cache_version", version + 1)
+        cache.delete_pattern("store_clusters_*")
+        version = cache.get("store_clusters_cache_version", 1)
+        cache.set("store_clusters_cache_version", version + 1)
         return Response({
             "status": "ok",
             "message": "Store Cluster created successfully",
@@ -1614,7 +1614,7 @@ def list_store_clusters(request):
 
     cache_key_data = f"store_clusters_{search_query}_{char_filter}_{page_number}_{page_size}"
     cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
-    cache_version = cache.get('store_cluster_cache_version', 1)
+    cache_version = cache.get('store_clusters_cache_version', 1)
     versioned_key = f"store_clusters_{cache_version}_{cache_key}"
 
     cached = cache.get(versioned_key)
@@ -1654,9 +1654,9 @@ def update_store_cluster(request, pk):
         serializer = StoreClusterUpsertSerializer(obj, data=request.data, partial=(request.method == 'PATCH'))
         if serializer.is_valid():
             serializer.save()
-            cache.delete_pattern("store_cluster_*")
-            version = cache.get("store_cluster_cache_version", 1)
-            cache.set("store_cluster_cache_version", version + 1)
+            cache.delete_pattern("store_clusters_*")
+            version = cache.get("store_clusters_cache_version", 1)
+            cache.set("store_clusters_cache_version", version + 1)
             return Response({
                 "status": "ok",
                 "message": "Store Cluster updated successfully",
@@ -1689,9 +1689,9 @@ def deactivate_store_cluster(request, pk):
         obj.is_active = not obj.is_active
         obj.save(update_fields=['is_active'])
 
-        cache.delete_pattern("store_cluster_*")
-        version = cache.get("store_cluster_cache_version", 1)
-        cache.set("store_cluster_cache_version", version + 1)
+        cache.delete_pattern("store_clusters_*")
+        version = cache.get("store_clusters_cache_version", 1)
+        cache.set("store_clusters_cache_version", version + 1)
 
         message = "Store Cluster activated" if obj.is_active else "Store Cluster deactivated"
         return Response({"status": "ok", "message": message})
