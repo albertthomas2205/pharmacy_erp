@@ -1711,9 +1711,9 @@ def create_excise_duty(request):
     serializer = ExciseDutyUpsertSerializer(data=request.data)
     if serializer.is_valid():
         obj = serializer.save()
-        cache.delete_pattern("excise_duty_*")
-        version = cache.get("excise_duty_cache_version", 1)
-        cache.set("excise_duty_cache_version", version + 1)
+        cache.delete_pattern("excise_duties_*")
+        version = cache.get("excise_duties_cache_version", 1)
+        cache.set("excise_duties_cache_version", version + 1)
         return Response({
             "status": "ok",
             "message": "Excise Duty created successfully",
@@ -1732,7 +1732,7 @@ def list_excise_duties(request):
 
     cache_key_data = f"excise_duties_{search_query}_{char_filter}_{page_number}_{page_size}"
     cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
-    cache_version = cache.get('excise_duty_cache_version', 1)
+    cache_version = cache.get('excise_duties_cache_version', 1)
     versioned_key = f"excise_duties_{cache_version}_{cache_key}"
 
     cached = cache.get(versioned_key)
@@ -1789,9 +1789,9 @@ def update_excise_duty(request, pk):
         serializer = ExciseDutyUpsertSerializer(obj, data=request.data, partial=(request.method == 'PATCH'))
         if serializer.is_valid():
             serializer.save()
-            cache.delete_pattern("excise_duty_*")
-            version = cache.get("excise_duty_cache_version", 1)
-            cache.set("excise_duty_cache_version", version + 1)
+            cache.delete_pattern("excise_duties_*")
+            version = cache.get("excise_duties_cache_version", 1)
+            cache.set("excise_duties_cache_version", version + 1)
             return Response({
                 "status": "ok",
                 "message": "Excise Duty updated successfully",
@@ -1826,9 +1826,9 @@ def deactivate_excise_duty(request, pk):
         obj.is_active = not obj.is_active
         obj.save(update_fields=['is_active'])
 
-        cache.delete_pattern("excise_duty_*")
-        version = cache.get("excise_duty_cache_version", 1)
-        cache.set("excise_duty_cache_version", version + 1)
+        cache.delete_pattern("excise_duties_*")
+        version = cache.get("excise_duties_cache_version", 1)
+        cache.set("excise_duties_cache_version", version + 1)
 
         message = "Excise Duty activated" if obj.is_active else "Excise Duty deactivated"
         return Response({"status": "ok", "message": message})
