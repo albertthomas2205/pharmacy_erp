@@ -701,3 +701,84 @@ def update_supplier(request, pk):
         "message": "Supplier update failed",
         "errors": serializer.errors
     }, status=400)
+
+
+@api_view(['DELETE'])
+@throttle_classes([DeleteRateThrottle])
+def deactivate_supplier(request, pk):
+    """
+    Soft delete (deactivate) a Supplier by setting is_updated=False.
+    Optimized with cache invalidation and structured response.
+    """
+    try:
+        supplier = Supplier.objects.get(pk=pk)
+    except Supplier.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Supplier not found"
+        }, status=404)
+
+    if not supplier.is_updated:
+        return Response({
+            "status": "error",
+            "message": "Supplier is already deactivated"
+        }, status=400)
+
+    # ✅ Soft delete (deactivate)
+    supplier.is_updated = False
+    supplier.save(update_fields=["is_updated"])
+
+    # ✅ Cache invalidation — keep naming consistent across modules
+    cache.delete('suppliers_metadata')
+    cache.delete_pattern('suppliers_list_*')
+
+    # ✅ Increment cache version for automatic refresh in cached views
+    current_version = cache.get('suppliers_cache_version', 1)
+    cache.set('suppliers_cache_version', current_version + 1, timeout=None)
+
+    # ✅ Construct response
+    return Response({
+        "status": "ok",
+        "message": "Supplier deactivated successfully",
+        "data": {
+            "id": supplier.id,
+            "supplier_code": supplier.supplier_code,
+            "supplier_name": supplier.supplier_name,
+            "is_updated": supplier.is_updated,
+            "state": supplier.state.id if supplier.state else None,
+            "area": supplier.area.id if supplier.area else None,
+            "transport": supplier.transport.id if supplier.transport else None,
+            "currency": supplier.currency.id if supplier.currency else None
+        }
+    }, status=200)
+
+
+@api_view(['GET'])
+@throttle_classes([SustainedRateThrottle])
+def supplier_detail(request, pk):
+    """
+    Retrieve the details of a single Supplier by ID.
+    Only returns active records (is_updated=True).
+    Optimized with select_related for related fields.
+    """
+    try:
+        supplier = (
+            Supplier.objects
+            .select_related('state', 'area', 'transport', 'currency', 'supplier_category')
+            .get(pk=pk, is_updated=True)
+        )
+    except Supplier.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Supplier not found or inactive"
+        }, status=404)
+
+    serializer = SupplierListSerializer(supplier)
+
+    return Response({
+        "status": "ok",
+        "message": "Supplier details retrieved successfully",
+        "data": serializer.data
+    }, status=200)
+
+

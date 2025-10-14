@@ -10,7 +10,7 @@ class CustomerBankListSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomerBank
         fields = ['id','supplier', 'supplier_name', 'bank_code', 'bank_name', 'abbreviation','telephone', 'email',
-                  'address1', 'address2', 'address3', 'city', 'city_name','state', 'state_name','pincode', 'ifsc_code',
+                  'address1', 'address2', 'address3', 'city', 'city_name','state', 'state_name','pincode', 'ifsc_code','account_no'
                   'is_updated', 'created_at']
         read_only_fields = ['id', 'created_at', 'supplier_name', 'city_name', 'state_name']
 
@@ -37,7 +37,7 @@ class UserBankListSerializer(serializers.ModelSerializer):
             'telephone', 'email', 'account_no',
             'address1', 'address2', 'address3',
             'city', 'city_name', 'state', 'state_name',
-            'pincode', 'old_code', 'cheque_template',
+            'pincode', 'old_code', 'cheque_template','ifsc_code',
             'eligible_for_cash_pickup', 'is_updated', 'created_at'
         ]
         read_only_fields = ['id', 'created_at', 'user_name', 'city_name', 'state_name']

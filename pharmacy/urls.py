@@ -30,4 +30,5 @@ urlpatterns = [
     path('employee/',include('employee.urls')),
     path('state_tax/',include('statetax.urls')),
     path('division/',include('division.urls')),
+    path('bank/',include('bank.urls'))
 ]

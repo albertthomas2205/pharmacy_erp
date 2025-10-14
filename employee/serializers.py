@@ -47,7 +47,7 @@ class SalesRepListSerializer(serializers.ModelSerializer):
             'billed_eligibility', 'billed_commission',
             'delivery_eligibility', 'salesrep_type',
             'allow_sms', 'enable_cash_pickup',
-            'is_updated', 'created_at'
+            'is_updated', 'created_at','alternate_code','aadhar_number'
         ]
         read_only_fields = ['id', 'created_at', 'city_name', 'state_name', 'store_cluster_name']
 

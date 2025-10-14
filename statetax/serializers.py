@@ -44,7 +44,7 @@ class StoreListSerializer(serializers.ModelSerializer):
             'dl_number', 'cst_number', 'tin_number', 'is_warehouse',
             'warehouse_code', 'rate_category', 'dshopaid_license_number',
             'rate_type', 'transferout_export', 'transport', 'transport_type',
-            'distance_km', 'store_cluster','store_cluster_name,', 'currency', 'currency_code',
+            'distance_km', 'store_cluster','store_cluster_name', 'currency', 'currency_code',
             'alternate_store_code', 'tan_number', 'is_updated', 'created_at'
         ]
         read_only_fields = ['id', 'city_code', 'state_name', 'currency_code', 'transport_type']

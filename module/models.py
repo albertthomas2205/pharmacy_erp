@@ -60,6 +60,12 @@ class Functionality(models.Model):
     description = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    function_name = models.CharField(max_length=150, blank=True, null=True)
+    create_url = models.CharField(max_length=255, blank=True, null=True)
+    edit_url = models.CharField(max_length=255, blank=True, null=True)
+    delete_url = models.CharField(max_length=255, blank=True, null=True)
+    list_url = models.CharField(max_length=255, blank=True, null=True)
+    detail_url = models.CharField(max_length=255, blank=True, null=True)
 
     class Meta:
         indexes = [

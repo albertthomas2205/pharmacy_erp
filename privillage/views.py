@@ -11,7 +11,7 @@ from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from accounts.pagination import OptimizedLoopingAdPagination
 from django.db.models import Q
 from module.models import SubModule,FunctionDefinition,FunctionalityFunctionDefinition,Functionality
-from module.serializers import SubModuleListSerializer1,FunctionDefinitionSerializer,FunctionalityListSerializer,FunctionalityFunctionDefinitionSerializer
+from module.serializers import SubModuleListSerializer1,FunctionDefinitionSerializer,FunctionalityListSerializer1,FunctionalityFunctionDefinitionSerializer
 
 # Rate limiting
 class BurstRateThrottle(UserRateThrottle):
@@ -630,7 +630,7 @@ def combined_functionality_data(request):
         privileges = privileges.filter(role_id=role_id)
 
     # 🔹 Serialize data
-    functionality_data = FunctionalityListSerializer(functionalities, many=True).data
+    functionality_data = FunctionalityListSerializer1(functionalities, many=True).data
     function_def_data = FunctionalityFunctionDefinitionSerializer(function_definitions, many=True).data
     privilege_data = RoleFunctionalityPrivilegeListSerializer(privileges, many=True).data
 

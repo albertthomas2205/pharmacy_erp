@@ -1,6 +1,7 @@
 from django.urls import path
 from .views import (create_state_tax_category,list_state_tax_categories,update_state_tax_category,deactivate_state_tax_category,state_tax_category_detail,
-                    create_store,list_stores,update_store,deactivate_store,store_detail,create_supplier,list_suppliers,update_supplier)
+                    create_store,list_stores,update_store,deactivate_store,store_detail,create_supplier,list_suppliers,update_supplier,deactivate_supplier,
+                    supplier_detail)
 
 urlpatterns = [
     path('state-tax-categories/create/', create_state_tax_category, name='create_state_tax_category'),
@@ -18,6 +19,8 @@ urlpatterns = [
     path('suppliers/create/', create_supplier, name='create_supplier'),
     path('suppliers/list/', list_suppliers, name='list_suppliers'),
     path('suppliers/update/<int:pk>/', update_supplier, name='update_supplier'),
+    path('supplier/deactivate/<int:pk>/', deactivate_supplier, name='deactivate_supplier'),
+    path('supplier/detail/<int:pk>/', supplier_detail, name='supplier_detail'),
 
 
 

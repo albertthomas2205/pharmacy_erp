@@ -117,3 +117,30 @@ class FunctionalityFunctionDefinitionSerializer(serializers.ModelSerializer):
             'detail_api',
             'mapping'
         ]
+
+
+class FunctionalityListSerializer1(serializers.ModelSerializer):
+    submodule_name = serializers.CharField(source='submodule.name', read_only=True)
+    module_name = serializers.CharField(source='submodule.module.name', read_only=True)
+    
+    api_routes = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Functionality
+        fields = [
+            'id', 'name', 'description', 'is_active', 'created_at',
+            'submodule', 'submodule_name', 'module_name',
+            'function_name', 'api_routes'
+        ]
+
+    def get_api_routes(self, obj):
+        """
+        Group all route URLs in one dictionary, like in your SubModule response.
+        """
+        return {
+            "get_all": obj.list_url,
+            "get_by_id": obj.detail_url,
+            "create": obj.create_url,
+            "update": obj.edit_url,
+            "delete": obj.delete_url,
+        }
