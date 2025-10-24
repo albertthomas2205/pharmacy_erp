@@ -1,1 +1,50 @@
+# Python
+*.pyc
+*.pyo
+*.pyd
+_pycache_/
+*.so
 
+# Django
+*.log
+*.pot
+*.pyc
+db.sqlite3
+db_backup.sqlite3
+media/
+staticfiles/
+local_settings.py
+
+# Ignore migrations
+**/migrations/
+!**/migrations/_init_.py
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
+.test-env/
+
+# Environment variables
+.env
+.env.*
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Coverage and testing
+.coverage
+htmlcov/
+.tox/
+.pytest_cache/
+
+# Logs
+*.log
