@@ -53,7 +53,7 @@ class SalesRep(models.Model):
     state = models.ForeignKey(State, on_delete=models.CASCADE, related_name="salesreps")
 
     billed_eligibility = models.BooleanField(default=False)
-    billed_commission = models.DecimalField(max_digits=100, decimal_places=2, blank=True, null=True)
+    billed_commission = models.DecimalField(max_digits=30, decimal_places=2, blank=True, null=True)
 
     store_cluster = models.ForeignKey(StoreCluster, on_delete=models.CASCADE, related_name="salesreps", blank=True, null=True)
     delivery_eligibility = models.BooleanField(default=False)

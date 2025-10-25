@@ -1,4 +1,5 @@
-from rest_framework.decorators import api_view, throttle_classes
+from rest_framework.decorators import api_view, throttle_classes, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 from .models import Module,SubModule,Functionality
@@ -9,6 +10,7 @@ from accounts.pagination import OptimizedLoopingAdPagination
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 import hashlib
 import json
+from privillage.models import RoleModulePrivilege,RoleSubModulePrivilege
 
 # Rate limiting
 class BurstRateThrottle(UserRateThrottle):
@@ -27,21 +29,34 @@ class DeleteRateThrottle(UserRateThrottle):
 # module add 
 @api_view(['POST'])
 @throttle_classes([BurstRateThrottle])
+@permission_classes([IsAuthenticated])
 def create_module(request):
     """
-    Create a new module with optimized cache invalidation
+    Create a new module and automatically assign privileges
+    for the logged-in user's role.
     """
     serializer = ModuleDetailSerializer(data=request.data)
     if serializer.is_valid():
         module = serializer.save()
 
-        # Efficient cache invalidation using versioning
-        cache.delete('modules_metadata')  # Clear metadata cache
-        cache.delete_pattern('modules_list_*')  # If using Redis with delete_pattern
+        # Efficient cache invalidation
+        cache.delete('modules_metadata')
+        cache.delete_pattern('modules_list_*')
 
-        # Alternative: Increment cache version for all module lists
+        # Increment cache version for all module lists
         current_version = cache.get('modules_cache_version', 1)
         cache.set('modules_cache_version', current_version + 1, timeout=None)
+
+        # --- NEW LOGIC: Create RoleModulePrivilege automatically ---
+        user = request.user
+        role = getattr(user, 'role', None)  # Assuming User model has a FK to Role
+
+        if role:
+            RoleModulePrivilege.objects.create(
+                role=role,
+                module=module,
+                can_view=True  # Automatically grant view access
+            )
 
         return Response({
             "status": "ok",
@@ -208,17 +223,28 @@ def deactivate_module(request, pk):
 @throttle_classes([BurstRateThrottle])
 def create_submodule(request):
     """
-    Create a new submodule with optimized cache invalidation
+    Create a new submodule and automatically create a RoleSubModulePrivilege
+    for the current user's role with can_view=True.
     """
     serializer = SubModuleDetailSerializer(data=request.data)
     if serializer.is_valid():
         submodule = serializer.save()
 
-        # Efficient cache invalidation using versioning
-        cache.delete('submodules_metadata')  # Clear metadata cache
-        cache.delete_pattern('submodules_list_*')  # If using Redis with delete_pattern
+        # 🔹 Create RoleSubModulePrivilege for the current user's role
+        if hasattr(request.user, 'role'):  # Ensure user has a role
+            RoleSubModulePrivilege.objects.create(
+                role=request.user.role,
+                submodule=submodule,
+                can_view=True,  # default
+                can_add=False,
+                can_edit=False,
+                can_delete=False
+            )
 
-        # Alternative: Increment cache version for all submodule lists
+        # Cache invalidation
+        cache.delete('submodules_metadata')
+        cache.delete_pattern('submodules_list_*')
+
         current_version = cache.get('submodules_cache_version', 1)
         cache.set('submodules_cache_version', current_version + 1, timeout=None)
 
@@ -241,14 +267,13 @@ def list_submodules(request):
     """
     Optimized submodule listing with efficient caching strategy
     Only returns active submodules (is_active=True)
+    No pagination, returns all filtered results.
     """
     search_query = request.query_params.get('search', '').strip()
     module_id = request.query_params.get('module')  # optional filter by module
-    page_number = request.query_params.get('page', 1)
-    page_size = request.query_params.get('page_size', 20)
 
     # Create unique cache key
-    cache_key_data = f"submodules_active_{search_query}_{module_id}_{page_number}_{page_size}"
+    cache_key_data = f"submodules_active_{search_query}_{module_id}"
     cache_key = hashlib.md5(cache_key_data.encode()).hexdigest()
     cache_version = cache.get('submodules_cache_version', 1)
     versioned_cache_key = f"submodules_{cache_version}_{cache_key}"
@@ -260,12 +285,12 @@ def list_submodules(request):
             "status": "ok",
             "message": "Submodules retrieved successfully (cached)",
             "data": cached_data
-        }, status=status.HTTP_200_OK)
+        }, status=200)
 
     # Base queryset: only active submodules
     queryset = SubModule.objects.filter(is_active=True).select_related('module').only(
         'id', 'name', 'description', 'is_active', 'created_at', 'module__name'
-    ).order_by('created_at') 
+    ).order_by('created_at')
 
     # Optional filter by module_id
     if module_id:
@@ -278,29 +303,14 @@ def list_submodules(request):
             Q(description__icontains=search_query) |
             Q(module__name__icontains=search_query)
         )
-        # Include ID-based search if numeric
         if search_query.isdigit():
             query_filter |= Q(id=int(search_query)) | Q(module_id=int(search_query))
 
         queryset = queryset.filter(query_filter)
 
-    # Pagination
-    paginator = OptimizedLoopingAdPagination()
-    page = paginator.paginate_queryset(queryset, request)
-    serializer = SubModuleListSerializer(page, many=True)
-
-    response_data = paginator.get_paginated_response(serializer.data).data
-    cache_data = {
-        'pagination': {
-            'count': response_data['count'],
-            'total_pages': response_data['total_pages'],
-            'current_page': response_data['current_page'],
-            'page_size': response_data['page_size'],
-            'next': response_data['next'],
-            'previous': response_data['previous']
-        },
-        'results': response_data['results']
-    }
+    # Serialize all results (no pagination)
+    serializer = SubModuleListSerializer(queryset, many=True)
+    cache_data = serializer.data
 
     # Cache the response
     cache.set(versioned_cache_key, cache_data, timeout=180)
@@ -309,7 +319,7 @@ def list_submodules(request):
         "status": "ok",
         "message": "Submodules retrieved successfully",
         "data": cache_data
-    }, status=status.HTTP_200_OK)
+    }, status=200)
 
 @api_view(['PUT', 'PATCH'])
 @throttle_classes([UpdateRateThrottle])

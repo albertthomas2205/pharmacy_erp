@@ -34,7 +34,6 @@ class DeleteRateThrottle(UserRateThrottle):
 
 @api_view(['POST'])
 @throttle_classes([BurstRateThrottle])
-@permission_classes([IsAuthenticated])
 def create_department(request):
     try:
         serializer = DepartmentUpsertSerializer(data=request.data)
@@ -58,7 +57,6 @@ def create_department(request):
 
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])
-@permission_classes([IsAuthenticated])
 def list_departments(request):
     try:
         search_query = request.query_params.get('search', '').strip()

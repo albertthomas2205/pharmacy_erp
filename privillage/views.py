@@ -158,7 +158,7 @@ def create_role_submodule_privilege(request):
 
     # Separate privilege flags from role/submodule
     privilege_data = {
-        "can_view": request.data.get("can_view", False),
+        "can_view": request.data.get("can_view", True),
         "can_add": request.data.get("can_add", False),
         "can_edit": request.data.get("can_edit", False),
         "can_delete": request.data.get("can_delete", False),
