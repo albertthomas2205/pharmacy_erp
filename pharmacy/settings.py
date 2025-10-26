@@ -130,9 +130,9 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'ihubrobotics$pharmacy_db',
         'USER': 'ihubrobotics',
-        'PASSWORD': 'your_password',
+        'PASSWORD': 'Pharmaproject@2025', 
         'HOST': 'ihubrobotics.mysql.pythonanywhere-services.com',
-        'PORT': '3306',
+        'PORT': '3306',  
         'OPTIONS': {
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
         },
