@@ -218,48 +218,56 @@ def deactivate_module(request, pk):
         }
     }, status=status.HTTP_200_OK)
 
-# add submodule
 @api_view(['POST'])
 @throttle_classes([BurstRateThrottle])
+@permission_classes([IsAuthenticated])
 def create_submodule(request):
     """
-    Create a new submodule and automatically create a RoleSubModulePrivilege
-    for the current user's role with can_view=True.
+    Create a new SubModule and automatically assign privileges
+    (RoleSubModulePrivilege) for the logged-in user's role.
     """
     serializer = SubModuleDetailSerializer(data=request.data)
+
     if serializer.is_valid():
         submodule = serializer.save()
 
-        # 🔹 Create RoleSubModulePrivilege for the current user's role
-        if hasattr(request.user, 'role'):  # Ensure user has a role
-            RoleSubModulePrivilege.objects.create(
-                role=request.user.role,
+        # Get user's role
+        user = request.user
+        role = getattr(user, 'role', None)  # Assuming User model has FK to Role
+
+        # --- Create RoleSubModulePrivilege automatically ---
+        if role:
+            RoleSubModulePrivilege.objects.get_or_create(
+                role=role,
                 submodule=submodule,
-                can_view=True,  # default
-                can_add=False,
-                can_edit=False,
-                can_delete=False
+                defaults={
+                    'can_view': True,   # Automatically grant view permission
+                    'can_add': False,
+                    'can_edit': False,
+                    'can_delete': False,
+                }
             )
 
-        # Cache invalidation
+        # --- Cache invalidation (optional) ---
         cache.delete('submodules_metadata')
         cache.delete_pattern('submodules_list_*')
 
         current_version = cache.get('submodules_cache_version', 1)
         cache.set('submodules_cache_version', current_version + 1, timeout=None)
 
+        # --- Success response ---
         return Response({
             "status": "ok",
             "message": "SubModule created successfully",
             "data": serializer.data
         }, status=status.HTTP_201_CREATED)
 
+    # --- Error response ---
     return Response({
         "status": "error",
         "message": "SubModule creation failed",
         "errors": serializer.errors
     }, status=status.HTTP_400_BAD_REQUEST)
-
 # sub module list
 @api_view(['GET'])
 @throttle_classes([SustainedRateThrottle])

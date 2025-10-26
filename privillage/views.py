@@ -413,51 +413,79 @@ def list_role_functionality_privileges(request):
 def get_role_privileges(request, role_id):
     """
     Get all privileges for a role (modules, submodules, functionalities)
-    with pagination only (no caching).
+    with pagination only (no caching). Includes submodules even if
+    RoleSubModulePrivilege does not exist yet (fills defaults).
     """
     page_number = request.query_params.get('page', 1)
     page_size = request.query_params.get('page_size', 20)
 
-    # ✅ Querysets with explicit ordering (first added → last added)
+    # ----------------------------
+    # Module privileges
+    # ----------------------------
     module_qs = (
         RoleModulePrivilege.objects.filter(role_id=role_id)
         .select_related("module")
-        .order_by("created_at")   # or "id" if no created_at field
-    )
-
-    submodule_qs = (
-        RoleSubModulePrivilege.objects.filter(role_id=role_id)
-        .select_related("submodule__module")
         .order_by("created_at")
     )
-
-    functionality_qs = (
-        RoleFunctionalityPrivilege.objects.filter(role_id=role_id)
-        .select_related("functionality__submodule__module")
-        .order_by("created_at")
-    )
-
-    # 📄 Paginate module privileges
     module_paginator = OptimizedLoopingAdPagination()
     module_page = module_paginator.paginate_queryset(module_qs, request)
     module_data = module_paginator.get_paginated_response(
         RoleModulePrivilegeListSerializer(module_page, many=True).data
     ).data
 
-    # 📄 Paginate submodule privileges
-    submodule_paginator = OptimizedLoopingAdPagination()
-    submodule_page = submodule_paginator.paginate_queryset(submodule_qs, request)
-    submodule_data = submodule_paginator.get_paginated_response(
-        RoleSubModulePrivilegeListSerializer(submodule_page, many=True).data
-    ).data
+    # ----------------------------
+    # Submodule privileges
+    # ----------------------------
+    # 1️⃣ All modules this role has access to
+    module_ids = module_qs.values_list('module_id', flat=True)
 
-    # 📄 Paginate functionality privileges
+    # 2️⃣ All submodules for these modules
+    submodules = SubModule.objects.filter(module_id__in=module_ids).select_related('module')
+
+    # 3️⃣ Existing privileges
+    existing_privs = RoleSubModulePrivilege.objects.filter(role_id=role_id)
+    priv_dict = {p.submodule_id: p for p in existing_privs}
+
+    # 4️⃣ Merge submodules with privileges (fill defaults)
+    submodule_data_list = []
+    for sub in submodules:
+        priv = priv_dict.get(sub.id)
+        submodule_data_list.append({
+            "id": priv.id if priv else None,
+            "role": role_id,
+            "role_name": priv.role.name if priv else "",  # fallback empty string
+            "submodule": sub.id,
+            "submodule_name": sub.name,
+            "module_name": sub.module.name,
+            "can_view": priv.can_view if priv else False,
+            "can_add": priv.can_add if priv else False,
+            "can_edit": priv.can_edit if priv else False,
+            "can_delete": priv.can_delete if priv else False,
+            "created_at": priv.created_at if priv else None
+        })
+
+    # 5️⃣ Paginate
+    submodule_paginator = OptimizedLoopingAdPagination()
+    submodule_page = submodule_paginator.paginate_queryset(submodule_data_list, request)
+    submodule_data = submodule_paginator.get_paginated_response(submodule_page).data
+
+    # ----------------------------
+    # Functionality privileges
+    # ----------------------------
+    functionality_qs = (
+        RoleFunctionalityPrivilege.objects.filter(role_id=role_id)
+        .select_related("functionality__submodule__module")
+        .order_by("created_at")
+    )
     functionality_paginator = OptimizedLoopingAdPagination()
     functionality_page = functionality_paginator.paginate_queryset(functionality_qs, request)
     functionality_data = functionality_paginator.get_paginated_response(
         RoleFunctionalityPrivilegeListSerializer(functionality_page, many=True).data
     ).data
 
+    # ----------------------------
+    # Final response
+    # ----------------------------
     data = {
         "modules": module_data,
         "submodules": submodule_data,
