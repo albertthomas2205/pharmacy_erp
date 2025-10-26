@@ -11,17 +11,17 @@ from .models import Company,Transport,Manufacturer
 
 
 
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_company(request):
     """
     Create a new Company with optimized cache invalidation
@@ -52,7 +52,7 @@ def create_company(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_companies(request):
     """
     Optimized company listing with filtering, search, pagination, and caching.
@@ -147,7 +147,7 @@ def list_companies(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_company(request, pk):
     """
     Update an existing company with optimized cache invalidation
@@ -190,7 +190,7 @@ def update_company(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_company(request, pk):
     """
     Soft delete (deactivate) a company by setting is_updated=False
@@ -237,7 +237,7 @@ def deactivate_company(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def company_detail(request, pk):
     """
     Retrieve the details of a single company by ID
@@ -261,7 +261,7 @@ def company_detail(request, pk):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_transport(request):
     """
     Create a new Transport record with optimized cache invalidation
@@ -292,7 +292,7 @@ def create_transport(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_transports(request):
     """
     Optimized transport listing with filtering, search, pagination, and caching.
@@ -379,7 +379,7 @@ def list_transports(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_transport(request, pk):
     """
     Update an existing transport with optimized cache invalidation
@@ -421,7 +421,7 @@ def update_transport(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_transport(request, pk):
     """
     Soft delete (deactivate) a transport by setting is_updated=False
@@ -466,7 +466,7 @@ def deactivate_transport(request, pk):
     }, status=200)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def transport_detail(request, pk):
     """
     Retrieve the details of a single transport by ID
@@ -490,7 +490,7 @@ def transport_detail(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def transport_detail(request, pk):
     """
     Retrieve the details of a single transport by ID
@@ -514,7 +514,7 @@ def transport_detail(request, pk):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_manufacturer(request):
     """
     Create a new Manufacturer with optimized cache invalidation
@@ -546,7 +546,7 @@ def create_manufacturer(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_manufacturers(request):
     """
     Optimized manufacturer listing with filtering, search, pagination, and caching.
@@ -654,7 +654,7 @@ def list_manufacturers(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_manufacturer(request, pk):
     """
     Update an existing Manufacturer with optimized cache invalidation
@@ -696,7 +696,7 @@ def update_manufacturer(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_manufacturer(request, pk):
     """
     Soft delete (deactivate) a Manufacturer by setting is_updated=False
@@ -744,7 +744,7 @@ def deactivate_manufacturer(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def manufacturer_detail(request, pk):
     """
     Retrieve the details of a single manufacturer by ID

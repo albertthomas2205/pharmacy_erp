@@ -9,20 +9,20 @@ from accounts.pagination import OptimizedLoopingAdPagination
 from .models import State,City,Area
 from .serializers import StateDetailSerializer,StateListSerializer,CityDetailSerializer,CityListSerializer,AreaDetailSerializer,AreaListSerializer
 # Reuse your throttles
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
 
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
 
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 # add state
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_state(request):
     """
     Create a new State with optimized cache invalidation
@@ -53,7 +53,7 @@ def create_state(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_states(request):
     """
     Optimized state listing with filtering, search, pagination, and caching.
@@ -139,7 +139,7 @@ def list_states(request):
     }, status=200)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_state(request, pk):
     """
     Update an existing state with optimized cache invalidation
@@ -181,7 +181,7 @@ def update_state(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_state(request, pk):
     """
     Soft delete (deactivate) a state by setting is_updated=False
@@ -227,7 +227,7 @@ def deactivate_state(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def state_detail(request, pk):
     """
     Retrieve the details of a single state by ID
@@ -251,7 +251,7 @@ def state_detail(request, pk):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_city(request):
     """
     Create a new City with optimized cache invalidation
@@ -283,7 +283,7 @@ def create_city(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_cities(request):
     """
     Optimized city listing with filtering, search, pagination, and caching.
@@ -372,7 +372,7 @@ def list_cities(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_city(request, pk):
     """
     Update an existing city with optimized cache invalidation
@@ -414,7 +414,7 @@ def update_city(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_city(request, pk):
     """
     Soft delete (deactivate) a city by setting is_updated=False
@@ -460,7 +460,7 @@ def deactivate_city(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def city_detail(request, pk):
     """
     Retrieve the details of a single city by ID
@@ -484,7 +484,7 @@ def city_detail(request, pk):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_area(request):
     """
     Create a new Area with optimized cache invalidation
@@ -515,7 +515,7 @@ def create_area(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_areas(request):
     """
     Optimized area listing with filtering, search, pagination, and caching.
@@ -619,7 +619,7 @@ def list_areas(request):
     }, status=200)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_area(request, pk):
     """
     Update an existing area with optimized cache invalidation
@@ -660,7 +660,7 @@ def update_area(request, pk):
     }, status=400)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_area(request, pk):
     """
     Soft delete (deactivate) an area by setting is_updated=False
@@ -707,7 +707,7 @@ def deactivate_area(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def area_detail(request, pk):
     """
     Retrieve the details of a single area by ID

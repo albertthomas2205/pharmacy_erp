@@ -15,25 +15,25 @@ from .serializers import (
 from accounts.pagination import OptimizedLoopingAdPagination
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
 
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
 
 # Reuse your throttles
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
 
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 # =========================
 # Department Views
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_department(request):
     try:
         serializer = DepartmentUpsertSerializer(data=request.data)
@@ -56,7 +56,7 @@ def create_department(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_departments(request):
     try:
         search_query = request.query_params.get('search', '').strip()
@@ -117,7 +117,7 @@ def list_departments(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_department(request, pk):
     try:
@@ -148,7 +148,7 @@ def update_department(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def department_detail(request, pk):
     try:
@@ -168,7 +168,7 @@ def department_detail(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_department(request, pk):
     try:
@@ -198,7 +198,7 @@ def deactivate_department(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_class(request):
     try:
@@ -222,7 +222,7 @@ def create_class(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_classes(request):
     try:
@@ -278,7 +278,7 @@ def list_classes(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_class(request, pk):
     try:
@@ -309,7 +309,7 @@ def update_class(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def class_detail(request, pk):
     try:
@@ -329,7 +329,7 @@ def class_detail(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_class(request, pk):
     try:
@@ -356,7 +356,7 @@ def deactivate_class(request, pk):
     
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_subclass(request):
     """
     Create a new SubClass with optimized cache invalidation
@@ -386,7 +386,7 @@ def create_subclass(request):
     }, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_subclasses(request):
     """
     Optimized SubClass listing with filtering, search, pagination, and caching.
@@ -479,7 +479,7 @@ def list_subclasses(request):
     }, status=200)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_subclass(request, pk):
     """
     Update an existing SubClass with optimized cache invalidation
@@ -521,7 +521,7 @@ def update_subclass(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_subclass(request, pk):
     """
     Soft delete (deactivate) a SubClass by setting is_updated=False
@@ -567,7 +567,7 @@ def deactivate_subclass(request, pk):
     }, status=200)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def subclass_detail(request, pk):
     """
     Retrieve the details of a single SubClass by ID

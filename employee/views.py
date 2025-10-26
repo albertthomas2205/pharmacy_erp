@@ -9,17 +9,17 @@ from accounts.pagination import OptimizedLoopingAdPagination
 from .serializers import EmployeeDetailSerializer,EmployeeListSerializer,SalesRepDetailSerializer,SalesRepListSerializer,DoctorDetailSerializer,DoctorListSerializer,ScheduleTypeDetailSerializer,ScheduleTypeListSerializer
 from .models import Employee,SalesRep,Doctor,ScheduleType
 
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_employee(request):
     """
     Create a new Employee with optimized cache invalidation
@@ -50,7 +50,7 @@ def create_employee(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_employees(request):
     """
     Optimized employee listing with filtering, search, ID-based filtering,
@@ -153,7 +153,7 @@ def list_employees(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_employee(request, pk):
     """
     Update an existing employee with optimized cache invalidation
@@ -195,7 +195,7 @@ def update_employee(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_employee(request, pk):
     """
     Soft delete (deactivate) an employee by setting is_updated=False
@@ -243,7 +243,7 @@ def deactivate_employee(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def employee_detail(request, pk):
     """
     Retrieve the details of a single employee by ID
@@ -267,7 +267,7 @@ def employee_detail(request, pk):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_salesrep(request):
     """
     Create a new Sales Representative with optimized cache invalidation
@@ -298,7 +298,7 @@ def create_salesrep(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_salesreps(request):
     """
     Optimized SalesRep listing with filtering, search, ID-based filtering,
@@ -404,7 +404,7 @@ def list_salesreps(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_salesrep(request, pk):
     """
     Update an existing SalesRep with optimized cache invalidation
@@ -446,7 +446,7 @@ def update_salesrep(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_salesrep(request, pk):
     """
     Soft delete (deactivate) a SalesRep by setting is_updated=False
@@ -493,7 +493,7 @@ def deactivate_salesrep(request, pk):
     }, status=200)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def salesrep_detail(request, pk):
     """
     Retrieve the details of a single SalesRep by ID
@@ -517,7 +517,7 @@ def salesrep_detail(request, pk):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_doctor(request):
     """
     Create a new Doctor with optimized cache invalidation
@@ -548,7 +548,7 @@ def create_doctor(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_doctors(request):
     """
     Optimized doctor listing with filtering, search, ID-based filtering,
@@ -641,7 +641,7 @@ def list_doctors(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_doctor(request, pk):
     """
     Update an existing Doctor with optimized cache invalidation
@@ -682,7 +682,7 @@ def update_doctor(request, pk):
     }, status=400)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_doctor(request, pk):
     """
     Soft delete (deactivate) a Doctor by setting is_updated=False
@@ -728,7 +728,7 @@ def deactivate_doctor(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def doctor_detail(request, pk):
     """
     Retrieve the details of a single Doctor by ID
@@ -752,7 +752,7 @@ def doctor_detail(request, pk):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_schedule_type(request):
     """
     Create a new ScheduleType with optimized cache invalidation
@@ -783,7 +783,7 @@ def create_schedule_type(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_schedule_types(request):
     """
     Optimized ScheduleType listing with filtering, search, ID-based filtering,
@@ -870,7 +870,7 @@ def list_schedule_types(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_schedule_type(request, pk):
     """
     Update an existing ScheduleType with optimized cache invalidation
@@ -911,7 +911,7 @@ def update_schedule_type(request, pk):
     }, status=400)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_schedule_type(request, pk):
     """
     Soft delete (deactivate) a ScheduleType by setting is_updated=False
@@ -957,7 +957,7 @@ def deactivate_schedule_type(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def schedule_type_detail(request, pk):
     """
     Retrieve the details of a single ScheduleType by ID

@@ -13,22 +13,22 @@ import json
 from privillage.models import RoleModulePrivilege,RoleSubModulePrivilege
 
 # Rate limiting
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
 
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
 
 # Reuse your throttles
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
 
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 # module add 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_module(request):
     """
@@ -72,7 +72,7 @@ def create_module(request):
 
 # module list
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_modules(request):
     """
     Optimized module listing with efficient caching strategy
@@ -134,7 +134,7 @@ def list_modules(request):
 
 # module edit
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_module(request, pk):
     """
     Update an existing module with optimized cache invalidation
@@ -176,7 +176,7 @@ def update_module(request, pk):
 
 # module delete
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_module(request, pk):
     """
     Soft delete (deactivate) a module by setting is_active=False
@@ -219,7 +219,7 @@ def deactivate_module(request, pk):
     }, status=status.HTTP_200_OK)
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_submodule(request):
     """
@@ -270,7 +270,7 @@ def create_submodule(request):
     }, status=status.HTTP_400_BAD_REQUEST)
 # sub module list
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_submodules(request):
     """
     Optimized submodule listing with efficient caching strategy
@@ -330,7 +330,7 @@ def list_submodules(request):
     }, status=200)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_submodule(request, pk):
     """
     Update an existing submodule with optimized cache invalidation
@@ -372,7 +372,7 @@ def update_submodule(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_submodule(request, pk):
     """
     Soft delete (deactivate) a submodule by setting is_active=False
@@ -418,7 +418,7 @@ def deactivate_submodule(request, pk):
 
 # add functionality
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_functionality(request):
     """
     Create a new functionality with optimized cache invalidation
@@ -449,7 +449,7 @@ def create_functionality(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_functionalities(request):
     """
     Optimized functionality listing with efficient caching strategy
@@ -531,7 +531,7 @@ def list_functionalities(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_functionality(request, pk):
     """
     Update an existing functionality with optimized cache invalidation
@@ -573,7 +573,7 @@ def update_functionality(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_functionality(request, pk):
     """
     Soft delete (deactivate) a functionality by setting is_active=False

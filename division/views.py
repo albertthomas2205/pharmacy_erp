@@ -8,18 +8,18 @@ from django.db.models import Q
 from accounts.pagination import OptimizedLoopingAdPagination
 from .serializers import DivisionDetailSerializer,DivisionListSerializer
 from .models import Division
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_division(request):
     """
     Create a new Division with optimized cache invalidation
@@ -50,7 +50,7 @@ def create_division(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_divisions(request):
     """
     Optimized Division listing with filtering, search, pagination, and caching.
@@ -154,7 +154,7 @@ def list_divisions(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_division(request, pk):
     """
     Update an existing Division with optimized cache invalidation
@@ -195,7 +195,7 @@ def update_division(request, pk):
     }, status=400)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_division(request, pk):
     """
     Soft delete (deactivate) a Division by setting is_updated=False
@@ -243,7 +243,7 @@ def deactivate_division(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def division_detail(request, pk):
     """
     Retrieve the details of a single Division by ID

@@ -30,25 +30,25 @@ from .serializers import (
 from accounts.pagination import OptimizedLoopingAdPagination
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
 
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
 
 # Reuse your throttles
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
 
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 # =========================
 # UNIT VIEWS
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_unit(request):
     try:
         serializer = UnitUpsertSerializer(data=request.data)
@@ -67,7 +67,7 @@ def create_unit(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_units(request):
     try:
         search_query = request.query_params.get('search', '').strip()
@@ -111,7 +111,7 @@ def list_units(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_unit(request, pk):
     try:
         obj = Unit.objects.get(pk=pk)
@@ -129,7 +129,7 @@ def update_unit(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def unit_detail(request, pk):
     try:
         obj = Unit.objects.get(pk=pk)
@@ -140,7 +140,7 @@ def unit_detail(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_unit(request, pk):
     try:
         obj = Unit.objects.get(pk=pk)
@@ -161,7 +161,7 @@ def deactivate_unit(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_tax(request):
     serializer = TaxUpsertSerializer(data=request.data)
@@ -174,7 +174,7 @@ def create_tax(request):
     return Response({"status": "error", "message": "Tax creation failed", "data": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_taxes(request):
     search_query = request.query_params.get('search', '').strip()
@@ -255,7 +255,7 @@ def list_taxes(request):
     return Response({"status": "ok", "message": "Taxes fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_tax(request, pk):
     try:
@@ -274,7 +274,7 @@ def update_tax(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def tax_detail(request, pk):
     try:
@@ -286,7 +286,7 @@ def tax_detail(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_tax(request, pk):
     try:
@@ -308,7 +308,7 @@ def deactivate_tax(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_supplier_category(request):
     serializer = SupplierCategoryUpsertSerializer(data=request.data)
@@ -330,7 +330,7 @@ def create_supplier_category(request):
     }, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_supplier_categories(request):
     search_query = request.query_params.get('search', '').strip()
@@ -381,7 +381,7 @@ def list_supplier_categories(request):
     })
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_supplier_category(request, pk):
     try:
@@ -413,7 +413,7 @@ def update_supplier_category(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def supplier_category_detail(request, pk):
     try:
@@ -431,7 +431,7 @@ def supplier_category_detail(request, pk):
     })
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_supplier_category(request, pk):
     try:
@@ -464,7 +464,7 @@ def deactivate_supplier_category(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_slab_master(request):
     serializer = SlabMasterUpsertSerializer(data=request.data)
@@ -486,7 +486,7 @@ def create_slab_master(request):
     }, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_slab_masters(request):
     search_query = request.query_params.get('search', '').strip()
@@ -541,7 +541,7 @@ def list_slab_masters(request):
     })
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_slab_master(request, pk):
     try:
@@ -573,7 +573,7 @@ def update_slab_master(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def slab_master_detail(request, pk):
     try:
@@ -591,7 +591,7 @@ def slab_master_detail(request, pk):
     })
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_slab_master(request, pk):
     try:
@@ -624,7 +624,7 @@ def deactivate_slab_master(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_product_group(request):
     serializer = ProductGroupUpsertSerializer(data=request.data)
@@ -645,7 +645,7 @@ def create_product_group(request):
     }, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_product_groups(request):
     search_query = request.query_params.get('search', '').strip()
@@ -696,7 +696,7 @@ def list_product_groups(request):
     })
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_product_group(request, pk):
     try:
@@ -719,7 +719,7 @@ def update_product_group(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def product_group_detail(request, pk):
     try:
@@ -733,7 +733,7 @@ def product_group_detail(request, pk):
     })
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_product_group(request, pk):
     try:
@@ -756,7 +756,7 @@ def deactivate_product_group(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_packing(request):
     serializer = PackingUpsertSerializer(data=request.data)
@@ -773,7 +773,7 @@ def create_packing(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_packings(request):
     search_query = request.query_params.get('search', '').strip()
@@ -815,7 +815,7 @@ def list_packings(request):
     return Response({"status": "ok", "message": "Packings fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_packing(request, pk):
     try:
@@ -834,7 +834,7 @@ def update_packing(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def packing_detail(request, pk):
     try:
@@ -844,7 +844,7 @@ def packing_detail(request, pk):
     return Response({"status": "ok", "message": "Packing fetched successfully", "data": PackingListSerializer(obj).data})
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_packing(request, pk):
     try:
@@ -867,7 +867,7 @@ def deactivate_packing(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_master_reason(request):
     serializer = MasterReasonUpsertSerializer(data=request.data)
@@ -884,7 +884,7 @@ def create_master_reason(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_master_reasons(request):
     search_query = request.query_params.get('search', '').strip()
@@ -931,7 +931,7 @@ def list_master_reasons(request):
     return Response({"status": "ok", "message": "MasterReasons fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_master_reason(request, pk):
     try:
@@ -954,7 +954,7 @@ def update_master_reason(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def master_reason_detail(request, pk):
     try:
@@ -968,7 +968,7 @@ def master_reason_detail(request, pk):
     })
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_master_reason(request, pk):
     try:
@@ -992,7 +992,7 @@ def deactivate_master_reason(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_margin_matrix(request):
     serializer = MarginMatrixUpsertSerializer(data=request.data)
@@ -1009,7 +1009,7 @@ def create_margin_matrix(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_margin_matrices(request):
     search_query = request.query_params.get('search', '').strip()
@@ -1063,7 +1063,7 @@ def list_margin_matrices(request):
     return Response({"status": "ok", "message": "Margin matrices fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_margin_matrix(request, pk):
     try:
@@ -1082,7 +1082,7 @@ def update_margin_matrix(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def margin_matrix_detail(request, pk):
     try:
@@ -1092,7 +1092,7 @@ def margin_matrix_detail(request, pk):
     return Response({"status": "ok", "message": "Margin matrix fetched successfully", "data": MarginMatrixListSerializer(obj).data})
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_margin_matrix(request, pk):
     try:
@@ -1117,7 +1117,7 @@ def deactivate_margin_matrix(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_rack_master(request):
     serializer = RackMasterUpsertSerializer(data=request.data)
@@ -1130,7 +1130,7 @@ def create_rack_master(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_rack_masters(request):
     search_query = request.query_params.get('search', '').strip()
@@ -1173,7 +1173,7 @@ def list_rack_masters(request):
     return Response({"status": "ok", "message": "Rack masters fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_rack_master(request, pk):
     try:
@@ -1192,7 +1192,7 @@ def update_rack_master(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def rack_master_detail(request, pk):
     try:
@@ -1202,7 +1202,7 @@ def rack_master_detail(request, pk):
     return Response({"status": "ok", "message": "Rack master fetched successfully", "data": RackMasterListSerializer(obj).data})
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_rack_master(request, pk):
     try:
@@ -1227,7 +1227,7 @@ def deactivate_rack_master(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_location(request):
     serializer = LocationUpsertSerializer(data=request.data)
@@ -1240,7 +1240,7 @@ def create_location(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_locations(request):
     search_query = request.query_params.get('search', '').strip()
@@ -1309,7 +1309,7 @@ def list_locations(request):
     return Response({"status": "ok", "message": "Locations fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_location(request, pk):
     try:
@@ -1328,7 +1328,7 @@ def update_location(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def location_detail(request, pk):
     try:
@@ -1338,7 +1338,7 @@ def location_detail(request, pk):
     return Response({"status": "ok", "message": "Location fetched successfully", "data": LocationListSerializer(obj).data})
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_location(request, pk):
     try:
@@ -1361,7 +1361,7 @@ def deactivate_location(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_indent_product_group(request):
     serializer = IndentProductGroupUpsertSerializer(data=request.data)
@@ -1374,7 +1374,7 @@ def create_indent_product_group(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_indent_product_groups(request):
     search_query = request.query_params.get('search', '').strip()
@@ -1417,7 +1417,7 @@ def list_indent_product_groups(request):
     return Response({"status": "ok", "message": "Indent product groups fetched", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_indent_product_group(request, pk):
     try:
@@ -1436,7 +1436,7 @@ def update_indent_product_group(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def indent_product_group_detail(request, pk):
     try:
@@ -1469,7 +1469,7 @@ def deactivate_indent_product_group(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_hsn(request):
     serializer = HSNUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -1486,7 +1486,7 @@ def create_hsn(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_hsns(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -1530,7 +1530,7 @@ def list_hsns(request):
     return Response({"status": "ok", "message": "HSNs fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_hsn(request, pk):
     try:
@@ -1553,7 +1553,7 @@ def update_hsn(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def hsn_detail(request, pk):
     try:
         obj = HSN.objects.get(pk=pk)
@@ -1566,7 +1566,7 @@ def hsn_detail(request, pk):
     })
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_hsn(request, pk):
     try:
         obj = HSN.objects.get(pk=pk)
@@ -1589,7 +1589,7 @@ def deactivate_hsn(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_store_cluster(request):
     serializer = StoreClusterUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -1605,7 +1605,7 @@ def create_store_cluster(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_store_clusters(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -1647,7 +1647,7 @@ def list_store_clusters(request):
     return Response({"status": "ok", "message": "Store Clusters fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_store_cluster(request, pk):
     try:
         obj = StoreCluster.objects.get(pk=pk)
@@ -1669,7 +1669,7 @@ def update_store_cluster(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def store_cluster_detail(request, pk):
     try:
         obj = StoreCluster.objects.get(pk=pk)
@@ -1682,7 +1682,7 @@ def store_cluster_detail(request, pk):
     })
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_store_cluster(request, pk):
     try:
         obj = StoreCluster.objects.get(pk=pk)
@@ -1705,7 +1705,7 @@ def deactivate_store_cluster(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_excise_duty(request):
     serializer = ExciseDutyUpsertSerializer(data=request.data)
@@ -1722,7 +1722,7 @@ def create_excise_duty(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_excise_duties(request):
     search_query = request.query_params.get('search', '').strip()
@@ -1781,7 +1781,7 @@ def list_excise_duties(request):
     return Response({"status": "ok", "message": "Excise Duties fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_excise_duty(request, pk):
     try:
@@ -1804,7 +1804,7 @@ def update_excise_duty(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def excise_duty_detail(request, pk):
     try:
@@ -1818,7 +1818,7 @@ def excise_duty_detail(request, pk):
     })
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_excise_duty(request, pk):
     try:
@@ -1842,7 +1842,7 @@ def deactivate_excise_duty(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_dosage(request):
     serializer = DosageUpsertSerializer(data=request.data)
@@ -1859,7 +1859,7 @@ def create_dosage(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_dosages(request):
     search_query = request.query_params.get('search', '').strip()
@@ -1908,7 +1908,7 @@ def list_dosages(request):
     return Response({"status": "ok", "message": "Dosages fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_dosage(request, pk):
     try:
@@ -1931,7 +1931,7 @@ def update_dosage(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def dosage_detail(request, pk):
     try:
@@ -1945,7 +1945,7 @@ def dosage_detail(request, pk):
     })
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_dosage(request, pk):
     try:
@@ -1969,7 +1969,7 @@ def deactivate_dosage(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_designation(request):
     serializer = DesignationUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -1985,7 +1985,7 @@ def create_designation(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_designations(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -2029,7 +2029,7 @@ def list_designations(request):
     return Response({"status": "ok", "message": "Designations fetched successfully", "data": response_data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_designation(request, pk):
     try:
         obj = Designation.objects.get(pk=pk)
@@ -2051,7 +2051,7 @@ def update_designation(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def designation_detail(request, pk):
     try:
         obj = Designation.objects.get(pk=pk)
@@ -2064,7 +2064,7 @@ def designation_detail(request, pk):
     })
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_designation(request, pk):
     try:
         obj = Designation.objects.get(pk=pk)
@@ -2087,7 +2087,7 @@ def deactivate_designation(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_delivery_slab(request):
     serializer = DeliverySlabUpsertSerializer(data=request.data)
@@ -2104,7 +2104,7 @@ def create_delivery_slab(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_delivery_slabs(request):
     search_query = request.query_params.get('search', '').strip()
@@ -2151,7 +2151,7 @@ def list_delivery_slabs(request):
     return Response({"status": "ok", "message": "Delivery Slabs fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def delivery_slab_detail(request, pk):
     try:
@@ -2162,7 +2162,7 @@ def delivery_slab_detail(request, pk):
     return Response({"status": "ok", "data": serializer.data})
 
 @api_view(['PUT'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_delivery_slab(request, pk):
     try:
@@ -2181,7 +2181,7 @@ def update_delivery_slab(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_delivery_slab(request, pk):
     try:
@@ -2203,7 +2203,7 @@ def deactivate_delivery_slab(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_currency(request):
     serializer = CurrencyUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -2219,7 +2219,7 @@ def create_currency(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_currencies(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -2269,7 +2269,7 @@ def list_currencies(request):
     return Response({"status": "ok", "message": "Currencies fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def currency_detail(request, pk):
     try:
         obj = Currency.objects.get(pk=pk)
@@ -2279,7 +2279,7 @@ def currency_detail(request, pk):
     return Response({"status": "ok", "data": serializer.data})
 
 @api_view(['PUT'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_currency(request, pk):
     try:
         obj = Currency.objects.get(pk=pk)
@@ -2297,7 +2297,7 @@ def update_currency(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_currency(request, pk):
     try:
         obj = Currency.objects.get(pk=pk)
@@ -2318,7 +2318,7 @@ def deactivate_currency(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_brand(request):
     serializer = BrandUpsertSerializer(data=request.data)
@@ -2335,7 +2335,7 @@ def create_brand(request):
     return Response({"status": "error", "message": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_brands(request):
     search_query = request.query_params.get('search', '').strip()
@@ -2378,7 +2378,7 @@ def list_brands(request):
     return Response({"status": "ok", "message": "Brands fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def brand_detail(request, pk):
     try:
@@ -2389,7 +2389,7 @@ def brand_detail(request, pk):
     return Response({"status": "ok", "data": serializer.data})
 
 @api_view(['PUT'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_brand(request, pk):
     try:
@@ -2408,7 +2408,7 @@ def update_brand(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_brand(request, pk):
     try:
@@ -2430,7 +2430,7 @@ def deactivate_brand(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_credit_debit(request):
     serializer = CreditDebitMasterUpsertSerializer(data=request.data)
@@ -2447,7 +2447,7 @@ def create_credit_debit(request):
     return Response({"status": "error", "message": "Creation failed", "data": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_credit_debits(request):
     search_query = request.query_params.get('search', '').strip()
@@ -2508,7 +2508,7 @@ def list_credit_debits(request):
     return Response({"status": "ok", "message": "Credit/Debit masters fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def credit_debit_detail(request, pk):
     try:
@@ -2518,7 +2518,7 @@ def credit_debit_detail(request, pk):
     return Response({"status": "ok", "message": "Credit/Debit master fetched", "data": CreditDebitMasterListSerializer(obj).data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_credit_debit(request, pk):
     try:
@@ -2537,7 +2537,7 @@ def update_credit_debit(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_credit_debit(request, pk):
     try:
@@ -2561,7 +2561,7 @@ def deactivate_credit_debit(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_card_type(request):
     serializer = CardTypeUpsertSerializer(data=request.data)
@@ -2578,7 +2578,7 @@ def create_card_type(request):
     return Response({"status": "error", "message": "Creation failed", "data": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_card_types(request):
     search_query = request.query_params.get('search', '').strip()
@@ -2625,7 +2625,7 @@ def list_card_types(request):
     return Response({"status": "ok", "message": "Card types fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def card_type_detail(request, pk):
     try:
@@ -2635,7 +2635,7 @@ def card_type_detail(request, pk):
     return Response({"status": "ok", "message": "Card type fetched", "data": CardTypeListSerializer(obj).data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_card_type(request, pk):
     try:
@@ -2654,7 +2654,7 @@ def update_card_type(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_card_type(request, pk):
     try:
@@ -2678,7 +2678,7 @@ def deactivate_card_type(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_coupon(request):
     serializer = CouponUpsertSerializer(data=request.data)
@@ -2691,7 +2691,7 @@ def create_coupon(request):
     return Response({"status": "error", "message": "Creation failed", "data": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_coupons(request):
     search_query = request.query_params.get('search', '').strip()
@@ -2736,7 +2736,7 @@ def list_coupons(request):
     return Response({"status": "ok", "message": "Coupons fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def coupon_detail(request, pk):
     try:
@@ -2746,7 +2746,7 @@ def coupon_detail(request, pk):
     return Response({"status": "ok", "message": "Coupon fetched", "data": CouponListSerializer(obj).data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_coupon(request, pk):
     try:
@@ -2765,7 +2765,7 @@ def update_coupon(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_coupon(request, pk):
     try:
@@ -2788,7 +2788,7 @@ def deactivate_coupon(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_delivery_type(request):
     serializer = DeliveryTypeUpsertSerializer(data=request.data)
@@ -2801,7 +2801,7 @@ def create_delivery_type(request):
     return Response({"status": "error", "message": "Creation failed", "data": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_delivery_types(request):
     search_query = request.query_params.get('search', '').strip()
@@ -2854,7 +2854,7 @@ def list_delivery_types(request):
     return Response({"status": "ok", "message": "Delivery types fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def delivery_type_detail(request, pk):
     try:
@@ -2864,7 +2864,7 @@ def delivery_type_detail(request, pk):
     return Response({"status": "ok", "message": "Delivery type fetched", "data": DeliveryTypeListSerializer(obj).data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_delivery_type(request, pk):
     try:
@@ -2883,7 +2883,7 @@ def update_delivery_type(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_delivery_type(request, pk):
     try:
@@ -2906,7 +2906,7 @@ def deactivate_delivery_type(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_other_payment_mode(request):
     serializer = OtherPaymentModeUpsertSerializer(data=request.data)
@@ -2919,7 +2919,7 @@ def create_other_payment_mode(request):
     return Response({"status": "error", "message": "Creation failed", "data": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_other_payment_modes(request):
     search_query = request.query_params.get('search', '').strip()
@@ -2970,7 +2970,7 @@ def list_other_payment_modes(request):
     return Response({"status": "ok", "message": "Other payment modes fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def other_payment_mode_detail(request, pk):
     try:
@@ -2980,7 +2980,7 @@ def other_payment_mode_detail(request, pk):
     return Response({"status": "ok", "message": "Other payment mode fetched", "data": OtherPaymentModeListSerializer(obj).data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_other_payment_mode(request, pk):
     try:
@@ -2999,7 +2999,7 @@ def update_other_payment_mode(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_other_payment_mode(request, pk):
     try:
@@ -3022,7 +3022,7 @@ def deactivate_other_payment_mode(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_email(request):
     serializer = EmailUpsertSerializer(data=request.data)
@@ -3035,7 +3035,7 @@ def create_email(request):
     return Response({"status": "error", "message": "Creation failed", "data": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_emails(request):
     search_query = request.query_params.get('search', '').strip()
@@ -3080,7 +3080,7 @@ def list_emails(request):
     return Response({"status": "ok", "message": "Emails fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def email_detail(request, pk):
     try:
@@ -3090,7 +3090,7 @@ def email_detail(request, pk):
     return Response({"status": "ok", "message": "Email fetched", "data": EmailListSerializer(obj).data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_email(request, pk):
     try:
@@ -3109,7 +3109,7 @@ def update_email(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_email(request, pk):
     try:
@@ -3132,7 +3132,7 @@ def deactivate_email(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_country(request):
     serializer = CountryUpsertSerializer(data=request.data)
     if serializer.is_valid():
@@ -3144,7 +3144,7 @@ def create_country(request):
     return Response({"status": "error", "message": "Creation failed", "data": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_countries(request):
     search_query = request.query_params.get('search', '').strip()
     char_filter = request.query_params.get('starts_with', '').strip()
@@ -3190,7 +3190,7 @@ def list_countries(request):
     return Response({"status": "ok", "message": "Countries fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def country_detail(request, pk):
     try:
         obj = Country.objects.get(pk=pk)
@@ -3199,7 +3199,7 @@ def country_detail(request, pk):
     return Response({"status": "ok", "message": "Country fetched", "data": CountryListSerializer(obj).data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_country(request, pk):
     try:
         obj = Country.objects.get(pk=pk)
@@ -3217,7 +3217,7 @@ def update_country(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_country(request, pk):
     try:
         obj = Country.objects.get(pk=pk)
@@ -3239,7 +3239,7 @@ def deactivate_country(request, pk):
 # =========================
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_customer_category(request):
     serializer = CustomerCategoryUpsertSerializer(data=request.data)
@@ -3252,7 +3252,7 @@ def create_customer_category(request):
     return Response({"status": "error", "message": "Creation failed", "data": serializer.errors}, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_customer_categories(request):
     search_query = request.query_params.get('search', '').strip()
@@ -3299,7 +3299,7 @@ def list_customer_categories(request):
     return Response({"status": "ok", "message": "Customer categories fetched", "data": response_data})
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def customer_category_detail(request, pk):
     try:
@@ -3309,7 +3309,7 @@ def customer_category_detail(request, pk):
     return Response({"status": "ok", "message": "Customer category fetched", "data": CustomerCategoryListSerializer(obj).data})
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_customer_category(request, pk):
     try:
@@ -3328,7 +3328,7 @@ def update_customer_category(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_customer_category(request, pk):
     try:

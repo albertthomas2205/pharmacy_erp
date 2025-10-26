@@ -12,23 +12,23 @@ import json
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 # Rate limiting
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
 
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
 
 # Reuse your throttles
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
 
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 
 # user role create view
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_role(request):
     """
     Create a new role with optimized cache invalidation
@@ -59,7 +59,7 @@ def create_role(request):
 
 #user roles list view
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_roles(request):
     """
     Optimized role listing with efficient caching strategy
@@ -123,7 +123,7 @@ def list_roles(request):
 
 #user role update 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_role(request, pk):
     """
     Update an existing role with optimized cache invalidation
@@ -166,7 +166,7 @@ def update_role(request, pk):
 
 #user role delete
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_role(request, pk):
     """
     Soft delete (deactivate) a role by setting is_active=False
@@ -211,7 +211,7 @@ def deactivate_role(request, pk):
 
 # user register 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def register_user(request):
     """
     Register a new user with optimized cache invalidation
@@ -242,7 +242,7 @@ def register_user(request):
 
 # user list
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_users(request):
     """
     Optimized user listing with caching and filtering.
@@ -320,7 +320,7 @@ def list_users(request):
 
 # user edit
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_user(request, pk):
     """
     Update an existing user with optimized cache invalidation.
@@ -361,7 +361,7 @@ def update_user(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def user_detail(request, pk):
     """
     Retrieve detailed information of a single user by ID.
@@ -384,7 +384,7 @@ def user_detail(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_user(request, pk):
     """
     Soft delete (deactivate) a user by setting is_active=False.
@@ -429,7 +429,7 @@ def deactivate_user(request, pk):
 
 
 @api_view(["POST"])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def login_user(request):
     """
     Login view - authenticate user, generate JWT tokens, and return user details
@@ -454,7 +454,7 @@ def login_user(request):
     }, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(["POST"])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def logout_user(request):
     """
     Logout API - blacklist the refresh token

@@ -10,18 +10,18 @@ from .models import StateTaxCategoryForRate
 from .serializers import StateTaxCategoryDetailSerializer,StateTaxCategoryListSerializer,StoreDetailSerializer,StoreListSerializer,SupplierDetailSerializer,SupplierListSerializer
 from .models import StateTaxCategoryForRate,Store,Supplier
 
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 # Create your views here.
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_state_tax_category(request):
     """
     Create a new StateTaxCategoryForRate with optimized cache invalidation
@@ -52,7 +52,7 @@ def create_state_tax_category(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_state_tax_categories(request):
     """
     Optimized StateTaxCategoryForRate listing with filtering, search, ID-based filtering,
@@ -146,7 +146,7 @@ def list_state_tax_categories(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_state_tax_category(request, pk):
     """
     Update an existing StateTaxCategoryForRate with optimized cache invalidation
@@ -188,7 +188,7 @@ def update_state_tax_category(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_state_tax_category(request, pk):
     """
     Soft delete (deactivate) a StateTaxCategoryForRate by setting is_updated=False
@@ -237,7 +237,7 @@ def deactivate_state_tax_category(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def state_tax_category_detail(request, pk):
     """
     Retrieve the details of a single StateTaxCategoryForRate by ID
@@ -260,7 +260,7 @@ def state_tax_category_detail(request, pk):
     }, status=200)
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_store(request):
     """
     Create a new Store with optimized cache invalidation
@@ -291,7 +291,7 @@ def create_store(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_stores(request):
     """
     Optimized Store listing with filtering, search, ID-based filtering,
@@ -401,7 +401,7 @@ def list_stores(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_store(request, pk):
     """
     Update an existing Store with optimized cache invalidation
@@ -443,7 +443,7 @@ def update_store(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_store(request, pk):
     """
     Soft delete (deactivate) a Store by setting is_updated=False
@@ -492,7 +492,7 @@ def deactivate_store(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def store_detail(request, pk):
     """
     Retrieve the details of a single Store by ID
@@ -516,7 +516,7 @@ def store_detail(request, pk):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_supplier(request):
     """
     Create a new Supplier with optimized cache invalidation.
@@ -546,7 +546,7 @@ def create_supplier(request):
     }, status=400)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_suppliers(request):
     """
     Optimized Supplier listing with filtering, search, pagination, and caching.
@@ -662,7 +662,7 @@ def list_suppliers(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_supplier(request, pk):
     """
     Update an existing Supplier with optimized cache invalidation
@@ -704,7 +704,7 @@ def update_supplier(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_supplier(request, pk):
     """
     Soft delete (deactivate) a Supplier by setting is_updated=False.
@@ -754,7 +754,7 @@ def deactivate_supplier(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def supplier_detail(request, pk):
     """
     Retrieve the details of a single Supplier by ID.

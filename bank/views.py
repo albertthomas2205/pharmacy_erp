@@ -9,20 +9,20 @@ from accounts.pagination import OptimizedLoopingAdPagination
 from .serializers import CustomerBankDetailSerializer,CustomerBankListSerializer,UserBankDetailSerializer,UserBankListSerializer
 from .models import CustomerBank,UserBank
 
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
 
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
 
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_customer_bank(request):
     """
     Create a new CustomerBank with optimized cache invalidation
@@ -53,7 +53,7 @@ def create_customer_bank(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_customer_banks(request):
     """
     Optimized CustomerBank listing with filtering, search, pagination, and caching.
@@ -158,7 +158,7 @@ def list_customer_banks(request):
 
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_customer_bank(request, pk):
     """
     Update an existing CustomerBank with optimized cache invalidation
@@ -200,7 +200,7 @@ def update_customer_bank(request, pk):
 
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_customer_bank(request, pk):
     """
     Soft delete (deactivate) a CustomerBank by setting is_updated=False
@@ -247,7 +247,7 @@ def deactivate_customer_bank(request, pk):
     }, status=200)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def customer_bank_detail(request, pk):
     """
     Retrieve the details of a single CustomerBank by ID
@@ -274,7 +274,7 @@ def customer_bank_detail(request, pk):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_user_bank(request):
     """
     Create a new UserBank with optimized cache invalidation
@@ -305,7 +305,7 @@ def create_user_bank(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_user_banks(request):
     """
     Optimized UserBank listing with filtering, search, pagination, and caching.
@@ -412,7 +412,7 @@ def list_user_banks(request):
     }, status=200)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 def update_user_bank(request, pk):
     """
     Update an existing UserBank with optimized cache invalidation
@@ -453,7 +453,7 @@ def update_user_bank(request, pk):
     }, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 def deactivate_user_bank(request, pk):
     """
     Soft delete (deactivate) a UserBank by setting is_updated=False
@@ -501,7 +501,7 @@ def deactivate_user_bank(request, pk):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def user_bank_detail(request, pk):
     """
     Retrieve the details of a single UserBank by ID

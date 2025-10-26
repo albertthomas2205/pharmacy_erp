@@ -61,18 +61,18 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
-    'DEFAULT_THROTTLE_CLASSES': [
-        'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle',
-    ],
-    'DEFAULT_THROTTLE_RATES': {
-        'anon': '100/day',
-        'user': '10000/hour',
-        'burst': '60/minute',
-        'sustained': '50000/day',
-        'update': '50/hour',   # 👈 for update API
-        'delete': '30/hour',   # 👈 for deactivate API
-    },
+    # 'DEFAULT_THROTTLE_CLASSES': [
+    #     'rest_framework.throttling.AnonRateThrottle',
+    #     'rest_framework.throttling.UserRateThrottle',
+    # ],
+    # 'DEFAULT_THROTTLE_RATES': {
+    #     'anon': '100/day',
+    #     'user': '10000/hour',
+    #     'burst': '60/minute',
+    #     'sustained': '50000/day',
+    #     'update': '50/hour',   # 👈 for update API
+    #     'delete': '30/hour',   # 👈 for deactivate API
+    # },
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
     ],

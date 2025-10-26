@@ -14,14 +14,14 @@ from module.models import SubModule,FunctionDefinition,FunctionalityFunctionDefi
 from module.serializers import SubModuleListSerializer1,FunctionDefinitionSerializer,FunctionalityListSerializer1,FunctionalityFunctionDefinitionSerializer
 
 # Rate limiting
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
 
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_role_module_privilege(request):
     """
     Create or update RoleModulePrivilege.
@@ -67,7 +67,7 @@ def create_role_module_privilege(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_role_module_privileges(request):
     """
     Optimized listing of Role-Module privileges with caching.
@@ -141,7 +141,7 @@ def list_role_module_privileges(request):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_role_submodule_privilege(request):
     """
     Create or update RoleSubModulePrivilege.
@@ -186,7 +186,7 @@ def create_role_submodule_privilege(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_role_submodule_privileges(request):
     """
     Optimized listing of Role-SubModule privileges with caching.
@@ -276,7 +276,7 @@ def list_role_submodule_privileges(request):
 
 
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 def create_role_functionality_privilege(request):
     """
     Create or update RoleFunctionalityPrivilege.
@@ -321,7 +321,7 @@ def create_role_functionality_privilege(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_role_functionality_privileges(request):
     """
     Optimized listing of Role-Functionality privileges with caching.
@@ -409,7 +409,7 @@ def list_role_functionality_privileges(request):
 
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def get_role_privileges(request, role_id):
     """
     Get all privileges for a role (modules, submodules, functionalities)
@@ -499,7 +499,7 @@ def get_role_privileges(request, role_id):
     })
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 def list_submodule_form_privileges(request):
     """
     List Role-SubModule privileges in nested format with caching.

@@ -16,24 +16,24 @@ from .serializers import (
 from accounts.pagination import OptimizedLoopingAdPagination
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
-class BurstRateThrottle(UserRateThrottle):
-    scope = 'burst'
+# class BurstRateThrottle(UserRateThrottle):
+#     scope = 'burst'
 
-class SustainedRateThrottle(UserRateThrottle):
-    scope = 'sustained'
+# class SustainedRateThrottle(UserRateThrottle):
+#     scope = 'sustained'
 
 # Reuse your throttles
-class UpdateRateThrottle(UserRateThrottle):
-    scope = 'update'
+# class UpdateRateThrottle(UserRateThrottle):
+#     scope = 'update'
 
-class DeleteRateThrottle(UserRateThrottle):
-    scope = 'delete'
+# class DeleteRateThrottle(UserRateThrottle):
+#     scope = 'delete'
 
 # =========================
 # DRUG VIEWS
 # =========================
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_drug(request):
     try:
@@ -57,7 +57,7 @@ def create_drug(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_drugs(request):
     try:
@@ -121,7 +121,7 @@ def list_drugs(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_drug(request, pk):
     try:
@@ -140,7 +140,7 @@ def update_drug(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def drug_detail(request, pk):
     try:
@@ -152,7 +152,7 @@ def drug_detail(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_drug(request, pk):
     try:
@@ -173,7 +173,7 @@ def deactivate_drug(request, pk):
 # DRUG MANUFACTURER VIEWS
 # =========================
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_drug_manufacturer(request):
     try:
@@ -189,7 +189,7 @@ def create_drug_manufacturer(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_drug_manufacturers(request):
     try:
@@ -236,7 +236,7 @@ def list_drug_manufacturers(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_drug_manufacturer(request, pk):
     try:
@@ -255,7 +255,7 @@ def update_drug_manufacturer(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def drug_manufacturer_detail(request, pk):
     try:
@@ -267,7 +267,7 @@ def drug_manufacturer_detail(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_drug_manufacturer(request, pk):
     try:
@@ -288,7 +288,7 @@ def deactivate_drug_manufacturer(request, pk):
 # STRENGTH VIEWS
 # =========================
 @api_view(['POST'])
-@throttle_classes([BurstRateThrottle])
+# @throttle_classes([BurstRateThrottle])
 @permission_classes([IsAuthenticated])
 def create_strength(request):
     try:
@@ -304,7 +304,7 @@ def create_strength(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def list_strengths(request):
     try:
@@ -352,7 +352,7 @@ def list_strengths(request):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['PUT', 'PATCH'])
-@throttle_classes([UpdateRateThrottle])
+# @throttle_classes([UpdateRateThrottle])
 @permission_classes([IsAuthenticated])
 def update_strength(request, pk):
     try:
@@ -371,7 +371,7 @@ def update_strength(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['GET'])
-@throttle_classes([SustainedRateThrottle])
+# @throttle_classes([SustainedRateThrottle])
 @permission_classes([IsAuthenticated])
 def strength_detail(request, pk):
     try:
@@ -383,7 +383,7 @@ def strength_detail(request, pk):
         return Response({"status": "error", "message": str(e)}, status=500)
 
 @api_view(['DELETE'])
-@throttle_classes([DeleteRateThrottle])
+# @throttle_classes([DeleteRateThrottle])
 @permission_classes([IsAuthenticated])
 def deactivate_strength(request, pk):
     try:
