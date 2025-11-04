@@ -20,12 +20,12 @@ class DivisionListSerializer(serializers.ModelSerializer):
             'id', 'division_code', 'division_name', 'abbreviation',
             'mfr_code', 'telephone', 'fax', 'email',
             'address1', 'address2', 'address3',
-            'city', 'city_name', 'state', 'state_name',
+            'city_name',  'state_name',
             'pincode', 'contact_person', 'cp_designation', 'cp_designation_name',
             'cp_telephone', 'cp_mobile_no', 'cp_email',
-            'cp_city', 'cp_city_name', 'cp_state', 'cp_state_name',
+            'cp_city_name', 'cp_state_name',
             'stock_to_sale_ratio', 'direct_stockist',
-            'division_sales_rep', 'sales_rep_name', 'sales_rep_contact_no',
+           'sales_rep_name', 'sales_rep_contact_no',
             'is_updated', 'created_at'
         ]
         read_only_fields = [
@@ -63,10 +63,10 @@ class CustomerListSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'code', 'name', 'dealer_type', 'customer_type', 'sex', 'date_of_birth', 'anniversary_date', 'age',
             'address1', 'address2', 'address3', 'pincode',
-            'city','city_name', 'state','state_name', 'country','country_name' ,'area','area_code',
+           'city_name', 'state_name', 'country_name' ,'area_code',
             'telephone_res', 'telephone_off', 'mobile_number', 'fax', 'email', 'whatsapp_number',
             'gst_number', 'unique_identification_number', 'pan_number', 'tan_number', 'vat_dealer_type',
-            'company','company_name', 'transport', 'doctor', 'delivery_type', 'customer_category',
+           'company_name', 'transport', 'doctor', 'delivery_type', 'customer_category',
             'allow_credit', 'credit_limit', 'payment_mode', 'rate_category', 'rate_type',
             'max_no_of_bill_allowed', 'max_purchase_per_month', 'sales_return_discount_percentage',
             'reverse_overdue_bill_discount', 'cheque_postdate_limit',

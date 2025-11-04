@@ -119,26 +119,25 @@ WSGI_APPLICATION = 'pharmacy.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'ihubrobotics$pharmacy_db',
-        'USER': 'ihubrobotics',
-        'PASSWORD': 'Pharmaproject@2025', 
-        'HOST': 'ihubrobotics.mysql.pythonanywhere-services.com',
-        'PORT': '3306',  
-        'OPTIONS': {
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-        },
-        'CONN_MAX_AGE': 0,  # Close connections after each request
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',
+#         'NAME': 'ihubrobotics$pharmacy_db',
+#         'USER': 'ihubrobotics',
+#         'PASSWORD': 'Pharmaproject@2025', 
+#         'HOST': 'ihubrobotics.mysql.pythonanywhere-services.com',
+#         'PORT': '3306',  
+#         'OPTIONS': {
+#             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+#         },
+#     }
+# }
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators

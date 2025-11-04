@@ -7,7 +7,7 @@ class StateListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = State
-        fields = ['id','state_code','state_name','abbreviation', 'gst_code','state_type','country',       
+        fields = ['id','state_code','state_name','abbreviation', 'gst_code','state_type',      
                   'country_name',  'is_updated', 'created_at',
         ]
         read_only_fields = ['id', 'created_at', 'country_name']
@@ -27,7 +27,7 @@ class CityListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = City
-        fields = ['id','city_code','city_name','abbreviation', 'state','state_name',  
+        fields = ['id','city_code','city_name','abbreviation', 'state_name',  
                   'country_name', 'is_updated', 'created_at']
         read_only_fields = ['id', 'created_at', 'state_name', 'country_name']
 
@@ -47,7 +47,7 @@ class AreaListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Area
-        fields = ['id','area_code','description', 'abbreviation', 'city', 'city_name', 'state','state_name','last_bill_ack_no',
+        fields = ['id','area_code','description', 'abbreviation',  'city_name', 'state_name','last_bill_ack_no',
                   'last_bill_ack_page_no','is_updated','created_at',
         ]
         read_only_fields = ['id', 'created_at', 'city_name', 'state_name', 'country_name']

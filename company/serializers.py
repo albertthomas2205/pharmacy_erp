@@ -11,7 +11,7 @@ class CompanyListSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'company_code', 'company_name', 'abbreviation',
             'address1', 'address2', 'address3',
-            'city', 'city_name', 'state', 'state_name',
+             'city_name',  'state_name',
             'pincode', 'contact_person', 'telephone', 'email', 'company_url',
             'is_updated', 'created_at'
         ]
@@ -32,7 +32,7 @@ class TransportListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Transport
         fields = ['id', 'transporter_id','contact_person','transport_type','address1',
-            'address2','city','city_name','pincode','phone','mobile','is_updated',
+            'address2','city_name','pincode','phone','mobile','is_updated',
             'created_at'
         ]
         read_only_fields = ['id', 'created_at', 'city_name']
@@ -56,7 +56,7 @@ class ManufacturerListSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'mfr_code', 'mfr_name', 'abbreviation',
             'address1', 'address2', 'address3',
-            'city', 'city_name', 'state', 'state_name',
+           'city_name',  'state_name',
             'pincode', 'contact_person', 'contact_person1',
             'phone', 'fax', 'email', 'cst_no', 'tin_no',
             'print_format', 'st', 'is_updated', 'created_at'

@@ -12,9 +12,9 @@ class EmployeeListSerializer(serializers.ModelSerializer):
         model = Employee
         fields = [
             'id', 'employee_code', 'employee_name', 'prefix_code',
-            'designation', 'designation_name',
+            'designation_name',
             'address1', 'address2', 'address3',
-            'city', 'city_name', 'state', 'state_name',
+             'city_name', 'state_name',
             'pincode', 'phone_no', 'cell_no',
             'email', 'unique_identification_number',
             'is_updated', 'created_at'
@@ -42,8 +42,8 @@ class SalesRepListSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'salesman_code', 'salesman_name', 'abbreviation',
             'telephone', 'mobile_number', 'email',
-            'city', 'city_name', 'state', 'state_name',
-            'store_cluster', 'store_cluster_name',
+       'city_name',  'state_name',
+        'store_cluster_name',
             'billed_eligibility', 'billed_commission',
             'delivery_eligibility', 'salesrep_type',
             'allow_sms', 'enable_cash_pickup',
@@ -69,7 +69,7 @@ class DoctorListSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'doctor_code', 'doctor_name',
             'caddress1', 'caddress2', 'caddress3',
-            'cpincode', 'city', 'city_name',
+            'cpincode',  'city_name',
             'clandline_number', 'cmobile_number',
             'license_no', 'is_updated', 'created_at'
         ]
@@ -95,7 +95,7 @@ class ScheduleTypeListSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'schedule_code', 'description', 'abbreviation', 'color', 'prescription_alert',
             'patient_name', 'patient_address', 'patient_mobile_number',
-            'doctor', 'doctor_name', 'doctor_address', 'doctor_mobile_number',
+             'doctor_name', 'doctor_address', 'doctor_mobile_number',
             'is_updated', 'created_at'
         ]
         read_only_fields = ['id', 'created_at', 'doctor_name', 'doctor_address', 'doctor_mobile_number']

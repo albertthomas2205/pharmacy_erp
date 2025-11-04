@@ -10,8 +10,8 @@ class StateTaxCategoryListSerializer(serializers.ModelSerializer):
     class Meta:
         model = StateTaxCategoryForRate
         fields = [
-            'id', 'state', 'state_name',
-            'hsn', 'hsn_code', 
+            'id',  'state_name',
+           'hsn_code', 
             'from_range', 'to_range', 'gst', 'igst',
             'created_by', 'created_date',
             'modified_by', 'modified_date',
@@ -39,12 +39,12 @@ class StoreListSerializer(serializers.ModelSerializer):
         model = Store
         fields = [
             'id', 'store_code', 'store_name', 'dealer_type', 'gst_number',
-            'address1', 'address2', 'address3', 'city', 'city_code',
-            'state', 'state_name', 'pincode', 'phone', 'fax', 'abbreviation',
+            'address1', 'address2', 'address3',  'city_code',
+       'state_name', 'pincode', 'phone', 'fax', 'abbreviation',
             'dl_number', 'cst_number', 'tin_number', 'is_warehouse',
             'warehouse_code', 'rate_category', 'dshopaid_license_number',
-            'rate_type', 'transferout_export', 'transport', 'transport_type',
-            'distance_km', 'store_cluster','store_cluster_name', 'currency', 'currency_code',
+            'rate_type', 'transferout_export',  'transport_type',
+            'distance_km','store_cluster_name',  'currency_code',
             'alternate_store_code', 'tan_number', 'is_updated', 'created_at'
         ]
         read_only_fields = ['id', 'city_code', 'state_name', 'currency_code', 'transport_type']
@@ -72,8 +72,8 @@ class SupplierListSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'supplier_code', 'supplier_name', 'dealer_type', 'gst_number', 'aadhar_number',
             'address1', 'address2', 'address3',
-            'transport', 'transport_type',
-            'state', 'state_name', 'area', 'area_name', 'pincode',
+             'transport_type',
+           'state_name',  'area_name', 'pincode',
             'telephone', 'mobile_no', 'email',
             'pan_number', 'tan_number', 'cst_number', 'dl_number', 'dl_number1',
             'supplier_type', 'tin', 'vat_dealer_type', 'payment_mode',
@@ -82,9 +82,9 @@ class SupplierListSerializer(serializers.ModelSerializer):
             'return_mode', 'less', 'return_adjustment', 'expiry_damage_less',
             'contact_person1', 'contact_person1_phone',
             'contact_person2', 'contact_person2_phone',
-            'supplier_category', 'supplier_category_name',
+           'supplier_category_name',
             'item_cost_with_other_cost', 'allow_sms', 'payment_at',
-            'po_approval_required', 'currency', 'currency_code',
+            'po_approval_required',  'currency_code',
             'sales_rep_mobile_no', 'distance_km',
             'web_order_enabled', 'due_date_as_cheque_date',
             'enable_for_tcs', 'enable_for_tds', 'inhouse_expiry_consider_free_as_salable',
