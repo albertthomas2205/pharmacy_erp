@@ -5,8 +5,6 @@ from module.models import Module,SubModule,Functionality
 class RoleModulePrivilege(models.Model):
     role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="module_privileges")
     module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name="role_privileges")
-
-    
     can_view = models.BooleanField(default=False)
     can_add = models.BooleanField(default=False)
     can_edit = models.BooleanField(default=False)
@@ -63,7 +61,4 @@ class RoleFunctionalityPrivilege(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return ( f"{self.role.name} → " f"{self.functionality.submodule.module.name} → " f"{self.functionality.submodule.name} → "f"{self.functionality.name} Privileges" )
-    
-
-
+        return ( f"{self.role.name} → " f"{self.functionality.submodule.module.name} → " f"{self.functionality.submodule.name} → "f"{self.functionality.name} Privileges" )  

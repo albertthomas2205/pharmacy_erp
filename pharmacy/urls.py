@@ -19,16 +19,16 @@ from django.urls import path,include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('accounts/', include('accounts.urls')), 
-    path('module/',include('module.urls')) ,
-    path('privilege/',include('privillage.urls')),
-    path('category/',include('category.urls')),
-    path('drug/',include('drug.urls')),
-    path('file_module/',include('file_module.urls')),
-    path('city/',include('city.urls')),
-    path('company/',include('company.urls')),
-    path('employee/',include('employee.urls')),
-    path('state_tax/',include('statetax.urls')),
-    path('division/',include('division.urls')),
-    path('bank/',include('bank.urls'))
+    path('api/accounts/', include('accounts.urls')), 
+    path('api/module/',include('module.urls')) ,
+    path('api/privilege/',include('privillage.urls')),
+    path('api/category/',include('category.urls')),
+    path('api/drug/',include('drug.urls')),
+    path('api/file_module/',include('file_module.urls')),
+    path('api/city/',include('city.urls')),
+    path('api/company/',include('company.urls')),
+    path('api/employee/',include('employee.urls')),
+    path('api/state_tax/',include('statetax.urls')),
+    path('api/division/',include('division.urls')),
+    path('api/bank/',include('bank.urls'))
 ]
