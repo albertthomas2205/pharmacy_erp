@@ -27,35 +27,125 @@ from privillage.models import RoleModulePrivilege,RoleSubModulePrivilege
 #     scope = 'delete'
 
 # module add 
+# @api_view(['POST'])
+# # @throttle_classes([BurstRateThrottle])
+# @permission_classes([IsAuthenticated])
+# def create_module(request):
+    # """
+    # Create a new module and automatically assign privileges
+    # for the logged-in user's role.
+    # """
+    # serializer = ModuleDetailSerializer(data=request.data)
+    # if serializer.is_valid():
+    #     module = serializer.save()
+
+    #     # Efficient cache invalidation
+    #     cache.delete('modules_metadata')
+    #     cache.delete_pattern('modules_list_*')
+
+    #     # Increment cache version for all module lists
+    #     current_version = cache.get('modules_cache_version', 1)
+    #     cache.set('modules_cache_version', current_version + 1, timeout=None)
+
+    #     # --- NEW LOGIC: Create RoleModulePrivilege automatically ---
+    #     user = request.user
+    #     role = getattr(user, 'role', None)  # Assuming User model has a FK to Role
+
+    #     if role:
+    #         RoleModulePrivilege.objects.create(
+    #             role=role,
+    #             module=module,
+    #             can_view=True  # Automatically grant view access
+    #         )
+
+    #     return Response({
+    #         "status": "ok",
+    #         "message": "Module created successfully",
+    #         "data": serializer.data
+    #     }, status=status.HTTP_201_CREATED)
+
+    # return Response({
+    #     "status": "error",
+    #     "message": "Module creation failed",
+    #     "errors": serializer.errors
+    # }, status=status.HTTP_400_BAD_REQUEST)
+    
+    
 @api_view(['POST'])
-# @throttle_classes([BurstRateThrottle])
+
 @permission_classes([IsAuthenticated])
+
 def create_module(request):
     """
-    Create a new module and automatically assign privileges
-    for the logged-in user's role.
+    Create module OR reactivate existing inactive module.
     """
+
+    name = request.data.get("name", "").strip()
+
+    if not name:
+        return Response({
+            "status": "error",
+            "message": "Module name is required"
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    # Check if module already exists (case-insensitive)
+    existing_module = Module.objects.filter(name__iexact=name).first()
+
+    # ---------------------------------------
+    # Case 1: Module exists and is_active = False → Reactivate
+    # ---------------------------------------
+    if existing_module and existing_module.is_active is False:
+        serializer = ModuleDetailSerializer(existing_module, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save(is_active=True)
+
+            # Cache Invalidations
+            cache.delete('modules_metadata')
+            cache.delete_pattern('modules_list_*')
+            cache.set('modules_cache_version', cache.get('modules_cache_version', 1) + 1)
+
+            return Response({
+                "status": "ok",
+                "message": "Module reactivated successfully",
+                "data": serializer.data
+            }, status=status.HTTP_200_OK)
+
+        return Response({
+            "status": "error",
+            "message": "Failed to update inactive module",
+            "errors": serializer.errors
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    # ---------------------------------------
+    # Case 2: Module exists and is_active = True → Do NOT create
+    # ---------------------------------------
+    if existing_module and existing_module.is_active:
+        return Response({
+            "status": "error",
+            "message": "Module already exists and is active",
+            "data": ModuleDetailSerializer(existing_module).data
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    # ---------------------------------------
+    # Case 3: Create new module
+    # ---------------------------------------
     serializer = ModuleDetailSerializer(data=request.data)
     if serializer.is_valid():
         module = serializer.save()
 
-        # Efficient cache invalidation
+        # Cache invalidate
         cache.delete('modules_metadata')
         cache.delete_pattern('modules_list_*')
+        cache.set('modules_cache_version', cache.get('modules_cache_version', 1) + 1)
 
-        # Increment cache version for all module lists
-        current_version = cache.get('modules_cache_version', 1)
-        cache.set('modules_cache_version', current_version + 1, timeout=None)
-
-        # --- NEW LOGIC: Create RoleModulePrivilege automatically ---
+        # Auto privilege assign
         user = request.user
-        role = getattr(user, 'role', None)  # Assuming User model has a FK to Role
-
+        role = getattr(user, 'role', None)
         if role:
             RoleModulePrivilege.objects.create(
                 role=role,
                 module=module,
-                can_view=True  # Automatically grant view access
+                can_view=True
             )
 
         return Response({
@@ -70,8 +160,10 @@ def create_module(request):
         "errors": serializer.errors
     }, status=status.HTTP_400_BAD_REQUEST)
 
+
 # module list
 @api_view(['GET'])
+
 # @throttle_classes([SustainedRateThrottle])
 def list_modules(request):
     """
@@ -100,7 +192,7 @@ def list_modules(request):
     queryset = Module.objects.filter(is_active=True).only(
             'id', 'name', 'description', 'is_active', 'created_at'
         ).order_by('created_at') 
-
+    
     if search_query:
         queryset = queryset.filter(
             Q(name__icontains=search_query) | Q(description__icontains=search_query)
@@ -131,6 +223,8 @@ def list_modules(request):
         "message": "Modules retrieved successfully",
         "data": cache_data
     }, status=status.HTTP_200_OK)
+    
+
 
 # module edit
 @api_view(['PUT', 'PATCH'])
@@ -217,6 +311,42 @@ def deactivate_module(request, pk):
             "is_active": module.is_active
         }
     }, status=status.HTTP_200_OK)
+
+
+
+@api_view(['DELETE'])
+def delete_module(request, pk):
+    """
+    Hard delete a module from the database.
+    Optimized with cache invalidation.
+    """
+    try:
+        module = Module.objects.get(pk=pk)
+    except Module.DoesNotExist:
+        return Response({
+            "status": "error",
+            "message": "Module not found"
+        }, status=status.HTTP_404_NOT_FOUND)
+
+    # Hard delete (permanent)
+    module.delete()
+
+    # cache invalidation
+    cache.delete('modules_metadata')
+    cache.delete_pattern('modules_list_*')
+
+    # increment cache version
+    current_version = cache.get('modules_cache_version', 1)
+    cache.set('modules_cache_version', current_version + 1, timeout=None)
+
+    return Response({
+        "status": "ok",
+        "message": "Module deleted successfully",
+        "data": {
+            "id": pk,
+        }
+    }, status=status.HTTP_200_OK)
+
 
 @api_view(['POST'])
 # @throttle_classes([BurstRateThrottle])

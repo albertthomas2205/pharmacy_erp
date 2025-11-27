@@ -423,7 +423,7 @@ def get_role_privileges(request, role_id):
     # Module privileges
     # ----------------------------
     module_qs = (
-        RoleModulePrivilege.objects.filter(role_id=role_id)
+        RoleModulePrivilege.objects.filter(role_id=role_id,module__is_active=True)
         .select_related("module")
         .order_by("created_at")
     )
@@ -438,6 +438,7 @@ def get_role_privileges(request, role_id):
     # ----------------------------
     # 1️⃣ All modules this role has access to
     module_ids = module_qs.values_list('module_id', flat=True)
+
 
     # 2️⃣ All submodules for these modules
     submodules = SubModule.objects.filter(module_id__in=module_ids).select_related('module')

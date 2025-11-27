@@ -8,6 +8,7 @@ from django.db.models import Q
 from accounts.pagination import OptimizedLoopingAdPagination
 from .serializers import DivisionDetailSerializer,DivisionListSerializer
 from .models import Division
+
 # class BurstRateThrottle(UserRateThrottle):
 #     scope = 'burst'
 # class SustainedRateThrottle(UserRateThrottle):
