@@ -54,7 +54,8 @@ INSTALLED_APPS = [
     'employee',
     'statetax',
     'division',
-    'bank'
+    'bank',
+    'product'
 ]
 
 REST_FRAMEWORK = {
