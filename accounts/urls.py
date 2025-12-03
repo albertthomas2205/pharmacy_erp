@@ -7,7 +7,6 @@ urlpatterns = [
     path('roles/list/', list_roles, name='list-roles'),
     path('roles/update/<int:pk>/', update_role, name='update_role'),
     path('roles/deactivate/<int:pk>/', deactivate_role, name='deactivate_role'),
-    path('roles/deactivate/<int:pk>/', deactivate_role, name='deactivate_role'),
 
     path('users/register/', register_user, name='register_user'),
     path('users/list/', list_users, name='list_users'),

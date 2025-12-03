@@ -55,7 +55,9 @@ INSTALLED_APPS = [
     'statetax',
     'division',
     'bank',
-    'product'
+    'product',
+    'drf_yasg',
+    
 ]
 
 REST_FRAMEWORK = {

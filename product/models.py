@@ -1,111 +1,32 @@
 from django.db import models
 from employee.models import ScheduleType,SalesRep
-
-class HSNCode(models.Model):
-    hsn_code = models.CharField(max_length=10, unique=True)
-    description = models.CharField(max_length=255, blank=True, null=True)
-
-    gst_percentage = models.DecimalField(max_digits=5, decimal_places=2)
-    cgst_percentage = models.DecimalField(max_digits=5, decimal_places=2)
-    sgst_percentage = models.DecimalField(max_digits=5, decimal_places=2)
-    igst_percentage = models.DecimalField(max_digits=5, decimal_places=2)
-
-    is_tax_inclusive = models.BooleanField(default=False)
-
-    # 👇 Instead of DrugSchedule
-    schedule_type = models.ForeignKey(
-        ScheduleType,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="hsn_codes"
-    )
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        indexes = [
-            models.Index(fields=['hsn_code']),
-            models.Index(fields=['schedule_type']),
-        ]
-        ordering = ['hsn_code']
-
-    def __str__(self):
-        return f"{self.hsn_code}"
-    
-    
-    
-
-class Department(models.Model):
-    name = models.CharField(max_length=255)
-
-    def __str__(self):
-        return self.name
+from division.models import Division
+from file_module.models import Unit,IndentProductGroup,ProductGroup,Brand,Tax,Packing,HSN,Dosage,MarginMatrix,Brand
+from statetax.models import  Supplier
+from category.models import Department, Class
 
 
-class Brand(models.Model):
-    name = models.CharField(max_length=255)
-
-    def __str__(self):
-        return self.name
-
-
-class ProductGroup(models.Model):
-    name = models.CharField(max_length=255)
-
-    def __str__(self):
-        return self.name
-
-
-class Unit(models.Model):
-    name = models.CharField(max_length=100)
-
-    def __str__(self):
-        return self.name
-
-
-class TaxMaster(models.Model):
-    tax_name = models.CharField(max_length=100)
-    tax_percent = models.DecimalField(max_digits=10, decimal_places=2)
-
-    def __str__(self):
-        return f"{self.tax_name} - {self.tax_percent}%"
-
-
-class ProductClass(models.Model):
-    name = models.CharField(max_length=255)
-
-    def __str__(self):
-        return self.name
-
-
-
-
-class Product(models.Model):
-    from django.db import models
-
-class Product(models.Model):
+class Products(models.Model):
     
     code = models.CharField(max_length=255, db_column="Code")
     name = models.CharField(max_length=255, db_column="Name")
-    hsn_code = models.CharField(max_length=255, db_column="HSN Code")
-    tax = models.DecimalField(max_digits=10, decimal_places=2, db_column="Tax")
+    hsn_code = models.ForeignKey(HSN,on_delete=models.CASCADE,related_name='products')
+    tax = models.ForeignKey(Tax,on_delete=models.CASCADE,related_name='products')
     is_tax_inclusive = models.BooleanField(default=False, db_column="Is Tax Inclusive")
     alt_code = models.CharField(max_length=255, null=True, blank=True, db_column="Alt Code")
 
-    division = models.CharField(max_length=255, null=True, blank=True, db_column="Division")
-    packing = models.CharField(max_length=255, null=True, blank=True, db_column="Packing")
-    unit_desc = models.CharField(max_length=255, null=True, blank=True, db_column="Unit Desc")
+    division = models.ForeignKey(Division,on_delete=models.CASCADE,related_name='products')
+    packing = models.ForeignKey(Packing, on_delete=models.CASCADE,related_name='products')
+    unit= models.ForeignKey(Unit,on_delete=models.CASCADE,related_name='products')
 
-    department = models.CharField(max_length=255, null=True, blank=True, db_column="Department")
-    product_class = models.CharField(max_length=255, null=True, blank=True, db_column="Class")
-    brand = models.CharField(max_length=255, null=True, blank=True, db_column="Brand")
+    department = models.ForeignKey(Department,on_delete=models.CASCADE,related_name='products')
+    product_group = models.ForeignKey(ProductGroup,on_delete=models.CASCADE, related_name='products')
+    brand = models.ForeignKey(Brand,on_delete=models.CASCADE,related_name='products')
 
     barcode_description = models.CharField(max_length=255, null=True, blank=True, db_column="BarCodeDescription")
     ctrl_or_dctrl_item = models.BooleanField(default=False, db_column="Ctrl or DCtrl Item")
-
-    supplier = models.CharField(max_length=255, null=True, blank=True, db_column="Supplier")
+    
+    supplier = models.ForeignKey(Supplier,on_delete=models.CASCADE,related_name='products')
     treatment = models.CharField(max_length=255, null=True, blank=True, db_column="Treatment")
     alt_supp = models.CharField(max_length=255, null=True, blank=True, db_column="Alt Supp")
 
@@ -114,10 +35,10 @@ class Product(models.Model):
 
     product_type = models.CharField(max_length=255, null=True, blank=True, db_column="Product Type")
     schedule = models.CharField(max_length=255, null=True, blank=True, db_column="Schedule")
-    schedule_type = models.CharField(max_length=255, null=True, blank=True, db_column="Schedule Type")
+    schedule_type = models.ForeignKey(ScheduleType, on_delete=models.CASCADE,related_name="products")
 
-    tax_id = models.CharField(max_length=255, null=True, blank=True, db_column="Tax ID")
     std_margin = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, db_column="Std Margin")
+    margin_matrix = models.ForeignKey(MarginMatrix,on_delete=models.CASCADE,related_name='products')
     rop_ratio = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, db_column="ROP Ratio")
 
     order_unit = models.CharField(max_length=255, null=True, blank=True, db_column="Order Unit")
@@ -149,7 +70,8 @@ class Product(models.Model):
     computed_min_stk = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, db_column="Computed Min Stk")
     computed_max_stk = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, db_column="Computed Max Stk")
 
-    product_group = models.CharField(max_length=255, null=True, blank=True, db_column="ProductGroup")
+    product_group = models.ForeignKey(ProductGroup,on_delete=models.CASCADE,related_name='products')
+    brand = models.ForeignKey(Brand,on_delete=models.CASCADE,related_name='products')
     product_strength = models.CharField(max_length=255, null=True, blank=True, db_column="ProductStrength")
     pack_master = models.CharField(max_length=255, null=True, blank=True, db_column="PackMaster")
 
@@ -170,7 +92,7 @@ class Product(models.Model):
     expiry_allowed_month = models.IntegerField(null=True, blank=True, db_column="Expiry Allowed (Month)")
 
     product_disc_compulsory = models.BooleanField(default=False, db_column="Product Disc Compulsory")
-
+  
     rate_group = models.CharField(max_length=255, null=True, blank=True, db_column="Rate Group")
     check_cost_in_return = models.BooleanField(default=False, db_column="Check Cost in Return")
     is_top_product = models.BooleanField(default=False, db_column="IsTop Product")
@@ -178,7 +100,7 @@ class Product(models.Model):
     allow_slab_billing = models.BooleanField(default=False, db_column="Allow Slab Billing")
     barcode_design = models.CharField(max_length=255, null=True, blank=True, db_column="BarCodeDesign")
     accept_remarks_bill = models.BooleanField(default=False, db_column="Accept Remarks (Bill)")
-    indent_product_group = models.CharField(max_length=255, null=True, blank=True, db_column="Indent Product Group")
+    indent_product_group = models.ForeignKey(IndentProductGroup,on_delete=models.CASCADE,related_name="products")
 
     is_multi_batch = models.BooleanField(default=False, db_column="Is Multi Batch")
     maintain_single_batch = models.BooleanField(default=False, db_column="Maintain Single Batch")
@@ -207,8 +129,7 @@ class Product(models.Model):
     expiry_mfrdate_format = models.CharField(max_length=255, null=True, blank=True, db_column="Expiry MfrDate Format")
     product_lifetime = models.IntegerField(null=True, blank=True, db_column="Product LifeTime")
 
-    dosage_type = models.CharField(max_length=255, null=True, blank=True, db_column="DosageType")
-    dosage_information = models.TextField(null=True, blank=True, db_column="Dosage Information")
+    dosage = models.ForeignKey(Dosage,models.CASCADE,related_name='products')
 
     is_mrp_product = models.BooleanField(default=False, db_column="Is MRP Product")
     bulk_des = models.TextField(null=True, blank=True, db_column="Bulk Des")

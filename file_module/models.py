@@ -263,7 +263,6 @@ class Location(models.Model):
         ordering = ['location_id']
         verbose_name = "Location"
         verbose_name_plural = "Locations"
-
     def __str__(self):
         return f"{self.location_id} → {self.description}"
 
